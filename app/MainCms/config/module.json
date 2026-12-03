@@ -1,0 +1,1653 @@
+{
+    "user": {
+        "name": "Users",
+        "description": "User Management",
+        "active": true,
+        "active_childs": {
+            "log": true
+        },
+        "auth": {
+            "login": false,
+            "login_lock": {
+                "active": true,
+                "time": 3,
+                "total": 5,
+                "total_warning": 3
+            },
+            "remember_me": true,
+            "forgot_password": true,
+            "register": true,
+            "activate_account": false,
+            "role_backend": "webdev|super|support|admin|editor|member"
+        },
+        "binding": {
+            "interfaces": {
+                "App\\Contracts\\User\\User": "App\\Repositories\\User\\User",
+                "App\\Contracts\\User\\UserAuth": "App\\Repositories\\User\\UserAuth",
+                "App\\Contracts\\User\\UserAcl": "App\\Repositories\\User\\UserAcl"
+            },
+            "class": {
+                "App\\Facades\\User\\UserAuth": "App\\MainCms\\Facades\\User\\UserAuth",
+                "App\\Http\\Controllers\\Auth\\LoginController": "App\\MainCms\\Controllers\\Auth\\LoginController",
+                "App\\Http\\Controllers\\Auth\\ForgotPasswordController": "App\\MainCms\\Controllers\\Auth\\ForgotPasswordController",
+                "App\\Http\\Controllers\\Auth\\ResetPasswordController": "App\\MainCms\\Controllers\\Auth\\ResetPasswordController",
+                "App\\Http\\Controllers\\Auth\\RegisterController": "App\\MainCms\\Controllers\\Auth\\RegisterController",
+                "App\\Repositories\\User\\UserAuth": "App\\MainCms\\Repositories\\User\\UserAuth",
+                "App\\Http\\Requests\\Auth\\RegisterRequest": "App\\MainCms\\Requests\\Auth\\RegisterRequest"
+            }
+        },
+        "acl": {
+            "users": {
+                "label": "Users",
+                "description": "Can access list user & list log",
+                "level": 0,
+                "parent": "",
+                "parent_path": ",1,",
+                "childs": {
+                    "user_create": {
+                        "label": "Create",
+                        "description": "Can create / add user",
+                        "level": 1,
+                        "parent": ",1,",
+                        "parent_path": ",1,1,"
+                    },
+                    "user_update": {
+                        "label": "Update",
+                        "description": "Can edit / update user",
+                        "level": 1,
+                        "parent": ",1,",
+                        "parent_path": ",1,2,"
+                    },
+                    "user_delete": {
+                        "label": "Delete",
+                        "description": "Can delete user",
+                        "level": 1,
+                        "parent": ",1,",
+                        "parent_path": ",1,3,"
+                    }
+                }
+            }
+        },
+        "profile": {
+            "social_media": {
+                "instagram": {
+                    "caption": "Instagram",
+                    "icon": "ion ion-logo-instagram"
+                },
+                "twitter": {
+                    "caption": "Twitter",
+                    "icon": "ion ion-logo-twitter"
+                },
+                "facebook": {
+                    "caption": "Facebook",
+                    "icon": "ion ion-logo-facebook"
+                },
+                "linkedin": {
+                    "caption": "LinkedIn",
+                    "icon": "ion ion-logo-linkedin"
+                }
+            }
+        }
+    },
+    "feature": {
+        "name": "Fature",
+        "description": "",
+        "active": true,
+        "active_childs": {
+            "notification": true,
+            "config": true,
+            "filemanager": true,
+            "language_text": true,
+            "visitor": true
+        },
+        "binding": {
+            "interfaces": {
+                "App\\Contracts\\Feature": "App\\Repositories\\Feature"
+            }
+        },
+        "acl": {
+            "feature": {
+                "label": "Feature",
+                "description": "Can access feature",
+                "level": 0,
+                "parent": "",
+                "parent_path": ",2,",
+                "childs": {
+                    "notification": {
+                        "label": "Notification",
+                        "description": "Can access notification",
+                        "level": 1,
+                        "parent": ",2,",
+                        "parent_path": ",2,1,"
+                    },
+                    "config": {
+                        "label": "Config",
+                        "description": "Can access / update configuration",
+                        "level": 1,
+                        "parent": ",2,",
+                        "parent_path": ",2,2,"
+                    },
+                    "filemanager": {
+                        "label": "Filemanager",
+                        "description": "Can manage file",
+                        "level": 1,
+                        "parent": ",2,",
+                        "parent_path": ",2,3,"
+                    },
+                    "language_text": {
+                        "label": "Language Text",
+                        "description": "Can edit language text website",
+                        "level": 1,
+                        "parent": ",2,",
+                        "parent_path": ",2,4,"
+                    },
+                    "visitor": {
+                        "label": "Visitor",
+                        "description": "Can view visitor website",
+                        "level": 1,
+                        "parent": ",2,",
+                        "parent_path": ",2,5,"
+                    }
+                }
+            }
+        }
+    },
+    "master": {
+        "name": "Master",
+        "description": "",
+        "active": true,
+        "active_childs": {
+            "api": true,
+            "url": true,
+            "template": true,
+            "tags": true
+        },
+        "binding": {
+            "interfaces": {
+                "App\\Contracts\\Master": "App\\Repositories\\Master\\Master",
+                "App\\Contracts\\Services\\APIConnection": "App\\Services\\APIConnection"
+            }
+        },
+        "acl": {
+            "master": {
+                "label": "Data Master",
+                "description": "Can access data master",
+                "level": 0,
+                "parent": "",
+                "parent_path": ",3,",
+                "childs": {
+                    "api": {
+                        "label": "API",
+                        "description": "Can access list api",
+                        "level": 1,
+                        "parent": ",3,",
+                        "parent_path": ",3,1,"
+                    },
+                    "api_create": {
+                        "label": "Create",
+                        "description": "Can add / create api",
+                        "level": 2,
+                        "parent": ",3,",
+                        "parent_path": ",3,1,1,"
+                    },
+                    "api_update": {
+                        "label": "Update",
+                        "description": "Can edit / update api",
+                        "level": 2,
+                        "parent": ",3,",
+                        "parent_path": ",3,1,2,"
+                    },
+                    "api_delete": {
+                        "label": "delete",
+                        "description": "Can delete api",
+                        "level": 2,
+                        "parent": ",3,",
+                        "parent_path": ",3,1,3,"
+                    },
+                    "url": {
+                        "label": "URL",
+                        "description": "Can access list index url",
+                        "level": 1,
+                        "parent": ",3,",
+                        "parent_path": ",3,2,1,"
+                    },
+                    "url_create": {
+                        "label": "Create",
+                        "description": "Can add / create url",
+                        "level": 2,
+                        "parent": ",3,",
+                        "parent_path": ",3,2,1,1"
+                    },
+                    "url_update": {
+                        "label": "Update",
+                        "description": "Can edit / update url",
+                        "level": 2,
+                        "parent": ",3,",
+                        "parent_path": ",3,2,1,2,"
+                    },
+                    "url_delete": {
+                        "label": "delete",
+                        "description": "Can delete url",
+                        "level": 2,
+                        "parent": ",3,",
+                        "parent_path": ",3,2,1,3,"
+                    },
+                    "tags": {
+                        "label": "Tags",
+                        "description": "Can access list tags",
+                        "level": 1,
+                        "parent": ",3,",
+                        "parent_path": ",3,3,1,"
+                    },
+                    "tag_create": {
+                        "label": "Create",
+                        "description": "Can add / create tag",
+                        "level": 2,
+                        "parent": ",3,",
+                        "parent_path": ",3,3,1,1,"
+                    },
+                    "tag_update": {
+                        "label": "Update",
+                        "description": "Can edit / update tag",
+                        "level": 2,
+                        "parent": ",3,",
+                        "parent_path": ",3,3,1,2,"
+                    },
+                    "tag_delete": {
+                        "label": "Delete",
+                        "description": "Can delete tag",
+                        "level": 2,
+                        "parent": ",3,",
+                        "parent_path": ",3,3,1,3,"
+                    },
+                    "tag_approve": {
+                        "label": "Approval",
+                        "description": "Can approve / reject tag",
+                        "level": 2,
+                        "parent": ",3,",
+                        "parent_path": ",3,3,1,4,"
+                    },
+                    "tag_standar": {
+                        "label": "Standarization",
+                        "description": "Can standarization tag",
+                        "level": 2,
+                        "parent": ",3,",
+                        "parent_path": ",3,3,1,5,"
+                    }
+                }
+            }
+        }
+    },
+    "menu": {
+        "name": "Menu",
+        "description": "",
+        "active": true,
+        "binding": {
+            "interfaces": {
+                "App\\Contracts\\Menu": "App\\Repositories\\Menu\\Menu"
+            },
+            "class": {
+                "App\\Repositories\\Menu\\Menu": "App\\MainCms\\Repositories\\Menu"
+            }
+        },
+        "acl": {
+            "menu": {
+                "label": "Menu",
+                "description": "Can access list menu",
+                "level": 0,
+                "parent": "",
+                "parent_path": ",4,",
+                "childs": {
+                    "menu_create": {
+                        "label": "Create",
+                        "description": "Can create / add menu",
+                        "level": 1,
+                        "parent": ",4,",
+                        "parent_path": ",4,1,"
+                    },
+                    "menu_update": {
+                        "label": "Update",
+                        "description": "Can edit / update menu",
+                        "level": 1,
+                        "parent": ",4,",
+                        "parent_path": ",4,2,"
+                    },
+                    "menu_delete": {
+                        "label": "Delete",
+                        "description": "Can delete menu",
+                        "level": 1,
+                        "parent": ",4,",
+                        "parent_path": ",4,3,"
+                    },
+                    "menu_approval": {
+                        "label": "Approval",
+                        "description": "Can approve menu",
+                        "level": 1,
+                        "parent": ",4,",
+                        "parent_path": ",4,4,"
+                    }
+                }
+            }
+        },
+        "api": {
+            "menu": "Menu"
+        },
+        "ordering": {
+            "default": {
+                "position": "ASC"
+            }
+        },
+        "approval": {
+            "active": false,
+            "role": "editor"
+        }
+    },
+    "widget": {
+        "name": "Widget",
+        "description": "",
+        "active": true,
+        "binding": {
+            "interfaces": {
+                "App\\Contracts\\Widget": "App\\Repositories\\Widget"
+            },
+            "class": {
+                "App\\Repositories\\Widget": "App\\MainCms\\Repositories\\Widget"
+            }
+        },
+        "acl": {
+            "widget": {
+                "label": "Widget",
+                "description": "Can access list widget",
+                "level": 0,
+                "parent": "",
+                "parent_path": ",5,",
+                "childs": {
+                    "widget_create": {
+                        "label": "Create",
+                        "description": "Can create / add widget",
+                        "level": 1,
+                        "parent": ",5,",
+                        "parent_path": ",5,1,"
+                    },
+                    "widget_update": {
+                        "label": "Update",
+                        "description": "Can edit / update widget",
+                        "level": 1,
+                        "parent": ",5,",
+                        "parent_path": ",5,2,"
+                    },
+                    "widget_delete": {
+                        "label": "Delete",
+                        "description": "Can delete widget",
+                        "level": 1,
+                        "parent": ",5,",
+                        "parent_path": ",5,3,"
+                    },
+                    "widget_approval": {
+                        "label": "Approval",
+                        "description": "Can approve widget",
+                        "level": 1,
+                        "parent": ",5,",
+                        "parent_path": ",5,4,"
+                    }
+                }
+            }
+        },
+        "api": {
+            "widget": "Widget"
+        },
+        "widget_set": {
+            "home": "Home"
+        },
+        "ordering": {
+            "default": {
+                "position": "ASC"
+            },
+            "select": {
+                "position": "Position",
+                "created_at": "Created"
+            }
+        },
+        "approval": {
+            "active": false,
+            "role": "editor"
+        }
+    },
+    "page": {
+        "name": "Page",
+        "description": "",
+        "active": true,
+        "active_childs": {
+            "media": true
+        },
+        "binding": {
+            "interfaces": {
+                "App\\Contracts\\Page": "App\\Repositories\\Page\\Page"
+            },
+            "class": {
+                "App\\Http\\Controllers\\Page\\PageMediaController": "App\\MainCms\\Controllers\\PageMediaController"
+            }
+        },
+        "acl": {
+            "page": {
+                "label": "Page",
+                "description": "Can access list page",
+                "level": 0,
+                "parent": "",
+                "parent_path": ",6,",
+                "childs": {
+                    "page_create": {
+                        "label": "Create",
+                        "description": "Can create / add page",
+                        "level": 1,
+                        "parent": ",6,",
+                        "parent_path": ",6,1,"
+                    },
+                    "page_update": {
+                        "label": "Update",
+                        "description": "Can edit / update page",
+                        "level": 1,
+                        "parent": ",6,",
+                        "parent_path": ",6,2,"
+                    },
+                    "page_delete": {
+                        "label": "Delete",
+                        "description": "Can delete page",
+                        "level": 1,
+                        "parent": ",6,",
+                        "parent_path": ",6,3,"
+                    },
+                    "page_approval": {
+                        "label": "Approval",
+                        "description": "Can approval page",
+                        "level": 1,
+                        "parent": ",6,",
+                        "parent_path": ",6,4,"
+                    },
+                    "page_media": {
+                        "label": "Media",
+                        "description": "Can access list media",
+                        "level": 1,
+                        "parent": ",6,",
+                        "parent_path": ",6,5,"
+                    },
+                    "page_media_create": {
+                        "label": "Create",
+                        "description": "Can add / create media",
+                        "level": 2,
+                        "parent": ",6,",
+                        "parent_path": ",6,5,1"
+                    },
+                    "page_media_update": {
+                        "label": "Update",
+                        "description": "Can edit / update media",
+                        "level": 2,
+                        "parent": ",6,",
+                        "parent_path": ",6,5,2"
+                    },
+                    "page_media_delete": {
+                        "label": "delete",
+                        "description": "Can delete media",
+                        "level": 2,
+                        "parent": ",6,",
+                        "parent_path": ",6,5,3"
+                    }
+                }
+            }
+        },
+        "api": {
+            "page": "Page",
+            "page_child": "Page Child",
+            "page_media": "Page Media"
+        },
+        "index_url": {
+            "page": "Page"
+        },
+        "url_list": false,
+        "template": {
+            "page": {
+                "caption": "Page",
+                "path": "views/web/pages",
+                "custom_path": "custom"
+            }
+        },
+        "menu": {
+            "page": "Page"
+        },
+        "widget": {
+            "page": {
+                "caption": "Page",
+                "color": "main",
+                "icon": "fi fi-rr-browser"
+            }
+        },
+        "widget_set": {
+            "page": "Page"
+        },
+        "ordering": {
+            "default": {
+                "position": "ASC"
+            },
+            "child": {
+                "position": "Position",
+                "created_at": "Created"
+            },
+            "media": {
+                "position": "Position",
+                "created_at": "Created"
+            }
+        },
+        "approval": {
+            "active": false,
+            "role": "editor"
+        },
+        "search": true
+    },
+    "content": {
+        "name": "Content",
+        "description": "",
+        "active": true,
+        "active_childs": {
+            "section": true,
+            "category": true,
+            "post": true,
+            "post_media": true
+        },
+        "binding": {
+            "interfaces": {
+                "App\\Contracts\\Content": "App\\Repositories\\Content\\Content"
+            },
+            "class": {
+                "App\\Http\\Controllers\\Content\\ContentPostController": "App\\MainCms\\Controllers\\ContentPostController"
+            }
+        },
+        "acl": {
+            "content": {
+                "label": "Content",
+                "description": "Can manage content",
+                "level": 0,
+                "parent": "",
+                "parent_path": ",7,",
+                "childs": {
+                    "content_section": {
+                        "label": "Section",
+                        "description": "Can access list section",
+                        "level": 1,
+                        "parent": ",7,",
+                        "parent_path": ",7,1,"
+                    },
+                    "content_section_create": {
+                        "label": "Create",
+                        "description": "Can create / add section",
+                        "level": 2,
+                        "parent": ",7,",
+                        "parent_path": ",7,1,1,"
+                    },
+                    "content_section_update": {
+                        "label": "Update",
+                        "description": "Can edit / update section",
+                        "level": 2,
+                        "parent": ",7,",
+                        "parent_path": ",7,1,2,"
+                    },
+                    "content_section_delete": {
+                        "label": "Delete",
+                        "description": "Can delete section",
+                        "level": 2,
+                        "parent": ",7,",
+                        "parent_path": ",7,1,3,"
+                    },
+                    "content_section_approval": {
+                        "label": "Approval",
+                        "description": "Can approval section",
+                        "level": 2,
+                        "parent": ",7,",
+                        "parent_path": ",7,1,4,"
+                    },
+                    "content_category": {
+                        "label": "Category",
+                        "description": "Can access list category",
+                        "level": 1,
+                        "parent": ",7,",
+                        "parent_path": ",7,2,"
+                    },
+                    "content_category_create": {
+                        "label": "Create",
+                        "description": "Can create / add category",
+                        "level": 2,
+                        "parent": ",7,",
+                        "parent_path": ",7,2,1,"
+                    },
+                    "content_category_update": {
+                        "label": "Update",
+                        "description": "Can edit / update category",
+                        "level": 2,
+                        "parent": ",7,",
+                        "parent_path": ",7,2,2,"
+                    },
+                    "content_category_delete": {
+                        "label": "Delete",
+                        "description": "Can delete category",
+                        "level": 2,
+                        "parent": ",7,",
+                        "parent_path": ",7,2,3,"
+                    },
+                    "content_category_approval": {
+                        "label": "Approval",
+                        "description": "Can approval category",
+                        "level": 2,
+                        "parent": ",7,",
+                        "parent_path": ",7,2,4,"
+                    },
+                    "content_post": {
+                        "label": "Post",
+                        "description": "Can access list post",
+                        "level": 1,
+                        "parent": ",7,",
+                        "parent_path": ",7,3,"
+                    },
+                    "content_post_create": {
+                        "label": "Create",
+                        "description": "Can create / add post",
+                        "level": 2,
+                        "parent": ",7,",
+                        "parent_path": ",7,3,1,"
+                    },
+                    "content_post_update": {
+                        "label": "Update",
+                        "description": "Can edit / update post",
+                        "level": 2,
+                        "parent": ",7,",
+                        "parent_path": ",7,3,2,"
+                    },
+                    "content_post_delete": {
+                        "label": "Delete",
+                        "description": "Can delete post",
+                        "level": 2,
+                        "parent": ",7,",
+                        "parent_path": ",7,3,3,"
+                    },
+                    "content_post_selected": {
+                        "label": "Selected",
+                        "description": "Can selected post",
+                        "level": 2,
+                        "parent": ",7,",
+                        "parent_path": ",7,3,4,"
+                    },
+                    "content_post_approval": {
+                        "label": "Approval",
+                        "description": "Can approval post",
+                        "level": 2,
+                        "parent": ",7,",
+                        "parent_path": ",7,3,5,"
+                    },
+                    "content_post_media": {
+                        "label": "Media",
+                        "description": "Can access list media",
+                        "level": 2,
+                        "parent": ",7,",
+                        "parent_path": ",7,4,"
+                    },
+                    "content_post_media_create": {
+                        "label": "Create",
+                        "description": "Can create / add media",
+                        "level": 3,
+                        "parent": ",7,",
+                        "parent_path": ",7,4,1,"
+                    },
+                    "content_post_media_update": {
+                        "label": "Update",
+                        "description": "Can edit / update media",
+                        "level": 3,
+                        "parent": ",7,",
+                        "parent_path": ",7,4,2,"
+                    },
+                    "content_post_media_delete": {
+                        "label": "Delete",
+                        "description": "Can delete media",
+                        "level": 3,
+                        "parent": ",7,",
+                        "parent_path": ",7,4,3,"
+                    }
+                }
+            }
+        },
+        "addon_field": {
+            "text": "Text",
+            "textarea": "Textarea",
+            "date": "Date",
+            "checkbox": "Checkbox"
+        },
+        "api": {
+            "content_section": "Content Section",
+            "content_category": "Content Category",
+            "content_post": "Content Post",
+            "content_post_media": "Content Post Media"
+        },
+        "index_url": {
+            "content_section": "Content Section"
+        },
+        "url_list": {
+            "section": false,
+            "category": false,
+            "post": false
+        },
+        "template": {
+            "content_section": {
+                "caption": "Content Section",
+                "path": "views/web/contents/section",
+                "custom_path": {
+                    "list": "list",
+                    "detail": "detail"
+                }
+            },
+            "content_category": {
+                "caption": "Content Category",
+                "path": "views/web/contents/category",
+                "custom_path": "custom"
+            },
+            "content_post": {
+                "caption": "Content Post",
+                "path": "views/web/contents/post",
+                "custom_path": "custom"
+            }
+        },
+        "menu": {
+            "content_section": "Content Section",
+            "content_category": "Content Category",
+            "content_post": "Content Post"
+        },
+        "widget": {
+            "content_section": {
+                "caption": "Content Section",
+                "color": "primary",
+                "icon": "fi fi-rr-edit"
+            },
+            "content_category": {
+                "caption": "Content Category",
+                "color": "primary",
+                "icon": "fi fi-rr-list-check"
+            }
+        },
+        "widget_set": {
+            "content_section": "Content Section",
+            "content_category": "Content Category",
+            "content_post": "Content Post"
+        },
+        "ordering": {
+            "default_section": {
+                "position": "ASC"
+            },
+            "default_category": {
+                "position": "ASC"
+            },
+            "default_post": {
+                "publish_time": "DESC"
+            },
+            "category": {
+                "position": "Position",
+                "created_at": "Created"
+            },
+            "post": {
+                "position": "Position",
+                "created_at": "Created",
+                "publish_time": "Publish Time"
+            },
+            "post_media": {
+                "position": "Position",
+                "created_at": "Created"
+            }
+        },
+        "approval": {
+            "section": {
+                "active": false,
+                "role": "editor"
+            },
+            "category": {
+                "active": false,
+                "role": "editor"
+            },
+            "post": {
+                "active": true,
+                "role": "member"
+            }
+        },
+        "search": true
+    },
+    "banner": {
+        "name": "Banner",
+        "description": "",
+        "active": true,
+        "binding": {
+            "interfaces": {
+                "App\\Contracts\\Banner": "App\\Repositories\\Banner\\Banner"
+            }
+        },
+        "acl": {
+            "banner": {
+                "label": "Banner",
+                "description": "Can access list banner",
+                "level": 0,
+                "parent": "",
+                "parent_path": ",8,",
+                "childs": {
+                    "banner_create": {
+                        "label": "Create",
+                        "description": "Can create / add banner",
+                        "level": 1,
+                        "parent": ",8,",
+                        "parent_path": ",8,1,"
+                    },
+                    "banner_update": {
+                        "label": "Update",
+                        "description": "Can edit / update banner",
+                        "level": 1,
+                        "parent": ",8,",
+                        "parent_path": ",8,2,"
+                    },
+                    "banner_delete": {
+                        "label": "Delete",
+                        "description": "Can delete banner",
+                        "level": 1,
+                        "parent": ",8,",
+                        "parent_path": ",8,3,"
+                    },
+                    "banner_file": {
+                        "label": "File",
+                        "description": "Can access list file",
+                        "level": 1,
+                        "parent": ",8,",
+                        "parent_path": ",8,4,"
+                    },
+                    "banner_file_create": {
+                        "label": "Create",
+                        "description": "Can add / create file",
+                        "level": 2,
+                        "parent": ",8,",
+                        "parent_path": ",8,4,1,"
+                    },
+                    "banner_file_update": {
+                        "label": "Update",
+                        "description": "Can edit / update file",
+                        "level": 2,
+                        "parent": ",8,",
+                        "parent_path": ",8,4,2,"
+                    },
+                    "banner_file_delete": {
+                        "label": "delete",
+                        "description": "Can delete file",
+                        "level": 2,
+                        "parent": ",8,",
+                        "parent_path": ",8,4,3,"
+                    }
+                }
+            }
+        },
+        "api": {
+            "banner": "Banner",
+            "banner_file": "Banner File"
+        },
+        "widget": {
+            "banner": {
+                "caption": "Banner",
+                "color": "success",
+                "icon": "fi fi-rr-picture"
+            }
+        },
+        "ordering": {
+            "default": {
+                "position": "ASC"
+            },
+            "file": {
+                "position": "Position",
+                "created_at": "Created"
+            }
+        },
+        "approval": {
+            "active": false,
+            "role": "editor"
+        }
+    },
+    "document": {
+        "name": "Document",
+        "description": "",
+        "active": true,
+        "file": {
+            "type": {
+                "0": "UPLOAD",
+                "1": "FILEMANAGER",
+                "2": "URL"
+            }
+        },
+        "active_childs": {
+            "media": true
+        },
+        "binding": {
+            "interfaces": {
+                "App\\Contracts\\Document": "App\\Repositories\\Document\\Document"
+            },
+            "class": {
+                "App\\Http\\Controllers\\Document\\DocumentFileController": "App\\MainCms\\Controllers\\DocumentFileController"
+            }
+        },
+        "acl": {
+            "document": {
+                "label": "Document",
+                "description": "Can access list document",
+                "level": 0,
+                "parent": "",
+                "parent_path": ",9,",
+                "childs": {
+                    "document_create": {
+                        "label": "Create",
+                        "description": "Can create / add document",
+                        "level": 1,
+                        "parent": ",9,",
+                        "parent_path": ",9,1,"
+                    },
+                    "document_update": {
+                        "label": "Update",
+                        "description": "Can edit / update document",
+                        "level": 1,
+                        "parent": ",9,",
+                        "parent_path": ",9,2,"
+                    },
+                    "document_delete": {
+                        "label": "Delete",
+                        "description": "Can delete document",
+                        "level": 1,
+                        "parent": ",9,",
+                        "parent_path": ",9,3,"
+                    },
+                    "document_approval": {
+                        "label": "Approval",
+                        "description": "Can approval document",
+                        "level": 1,
+                        "parent": ",9,",
+                        "parent_path": ",9,4,"
+                    },
+                    "document_file": {
+                        "label": "File",
+                        "description": "Can access list file",
+                        "level": 1,
+                        "parent": ",9,",
+                        "parent_path": ",9,5,"
+                    },
+                    "document_file_create": {
+                        "label": "Create",
+                        "description": "Can add / create file",
+                        "level": 2,
+                        "parent": ",9,",
+                        "parent_path": ",9,5,1,"
+                    },
+                    "document_file_update": {
+                        "label": "Update",
+                        "description": "Can edit / update file",
+                        "level": 2,
+                        "parent": ",9,",
+                        "parent_path": ",9,5,2,"
+                    },
+                    "document_file_delete": {
+                        "label": "delete",
+                        "description": "Can delete file",
+                        "level": 2,
+                        "parent": ",9,",
+                        "parent_path": ",9,5,3,"
+                    }
+                }
+            }
+        },
+        "api": {
+            "document": "Document"
+        },
+        "index_url": {
+            "document": "Document"
+        },
+        "url_list": false,
+        "template": {
+            "document": {
+                "caption": "Document",
+                "path": "views/web/documents",
+                "custom_path": "custom"
+            }
+        },
+        "menu": {
+            "document": "Document"
+        },
+        "widget": {
+            "document": {
+                "caption": "Document",
+                "color": "main",
+                "icon": "fi fi-rr-folder-download"
+            }
+        },
+        "widget_set": {
+            "document": "Document"
+        },
+        "ordering": {
+            "default": {
+                "position": "ASC"
+            },
+            "file": {
+                "position": "ASC"
+            },
+            "field": {
+                "position": "Position",
+                "created_at": "Created"
+            }
+        },
+        "approval": {
+            "active": false,
+            "role": "editor",
+            "file": {
+                "active": false,
+                "role": "editor"
+            }
+        },
+        "search": true
+    },
+    "gallery": {
+        "name": "Gallery",
+        "description": "",
+        "active": true,
+        "active_childs": {
+            "category": true,
+            "album": true,
+            "file": true
+        },
+        "binding": {
+            "interfaces": {
+                "App\\Contracts\\Gallery": "App\\Repositories\\Gallery\\Gallery"
+            }
+        },
+        "acl": {
+            "gallery": {
+                "label": "Gallery",
+                "description": "Can manage gallery",
+                "level": 0,
+                "parent": "",
+                "parent_path": ",10,",
+                "childs": {
+                    "gallery_category": {
+                        "label": "Category",
+                        "description": "Can access list category",
+                        "level": 1,
+                        "parent": ",10,",
+                        "parent_path": ",10,1,"
+                    },
+                    "gallery_category_create": {
+                        "label": "Create",
+                        "description": "Can create / add category",
+                        "level": 2,
+                        "parent": ",10,",
+                        "parent_path": ",10,1,1,"
+                    },
+                    "gallery_category_update": {
+                        "label": "Update",
+                        "description": "Can edit / update category",
+                        "level": 2,
+                        "parent": ",10,",
+                        "parent_path": ",10,1,2,"
+                    },
+                    "gallery_category_delete": {
+                        "label": "Delete",
+                        "description": "Can delete category",
+                        "level": 2,
+                        "parent": ",10,",
+                        "parent_path": ",10,1,3,"
+                    },
+                    "gallery_category_approval": {
+                        "label": "Approval",
+                        "description": "Can approve category",
+                        "level": 2,
+                        "parent": ",10,",
+                        "parent_path": ",10,1,4,"
+                    },
+                    "gallery_album": {
+                        "label": "Album",
+                        "description": "Can access list album",
+                        "level": 1,
+                        "parent": ",10,",
+                        "parent_path": ",10,2,"
+                    },
+                    "gallery_album_create": {
+                        "label": "Create",
+                        "description": "Can create / add album",
+                        "level": 2,
+                        "parent": ",10,",
+                        "parent_path": ",10,2,1,"
+                    },
+                    "gallery_album_update": {
+                        "label": "Update",
+                        "description": "Can edit / update album",
+                        "level": 2,
+                        "parent": ",10,",
+                        "parent_path": ",10,2,2,"
+                    },
+                    "gallery_album_delete": {
+                        "label": "Delete",
+                        "description": "Can delete album",
+                        "level": 2,
+                        "parent": ",10,",
+                        "parent_path": ",10,2,3,"
+                    },
+                    "gallery_album_approval": {
+                        "label": "Approval",
+                        "description": "Can approve album",
+                        "level": 2,
+                        "parent": ",10,",
+                        "parent_path": ",10,2,4,"
+                    },
+                    "gallery_file": {
+                        "label": "File",
+                        "description": "Can access list File",
+                        "level": 1,
+                        "parent": ",10,",
+                        "parent_path": ",10,3,"
+                    },
+                    "gallery_file_create": {
+                        "label": "Create",
+                        "description": "Can create / add File",
+                        "level": 2,
+                        "parent": ",10,",
+                        "parent_path": ",10,3,1,"
+                    },
+                    "gallery_file_update": {
+                        "label": "Update",
+                        "description": "Can edit / update File",
+                        "level": 2,
+                        "parent": ",10,",
+                        "parent_path": ",10,3,2,"
+                    },
+                    "gallery_file_delete": {
+                        "label": "Delete",
+                        "description": "Can delete File",
+                        "level": 2,
+                        "parent": ",10,",
+                        "parent_path": ",10,3,3,"
+                    }
+                }
+            }
+        },
+        "api": {
+            "gallery_category": "Gallery Category",
+            "gallery_album": "Gallery Album",
+            "gallery_file": "Gallery File"
+        },
+        "url_list": false,
+        "template": {
+            "gallery_category": {
+                "caption": "Gallery Category",
+                "path": "views/web/galleries/category",
+                "custom_path": {
+                    "list": "list",
+                    "detail": "detail"
+                }
+            },
+            "gallery_album": {
+                "caption": "Gallery Album",
+                "path": "views/web/galleries/album",
+                "custom_path": "custom"
+            }
+        },
+        "menu": {
+            "gallery_category": "Gallery Category",
+            "gallery_album": "Gallery Album"
+        },
+        "widget": {
+            "gallery_category": {
+                "caption": "Gallery Category",
+                "color": "dark",
+                "icon": "fi fi-rr-folder"
+            },
+            "gallery_album": {
+                "caption": "Gallery Album",
+                "color": "dark",
+                "icon": "fi fi-rr-photo-video"
+            }
+        },
+        "widget_set": {
+            "gallery_category": "Content Section",
+            "gallery_album": "Content Category"
+        },
+        "approval": {
+            "category": {
+                "active": false,
+                "role": "editor"
+            },
+            "album": {
+                "active": false,
+                "role": "editor"
+            }
+        },
+        "ordering": {
+            "default": {
+                "position": "ASC"
+            },
+            "default_category": {
+                "position": "ASC"
+            },
+            "default_album": {
+                "position": "ASC"
+            },
+            "default_file": {
+                "position": "ASC"
+            },
+            "album": {
+                "position": "Position",
+                "created_at": "Created"
+            },
+            "file": {
+                "position": "Position",
+                "created_at": "Created"
+            }
+        }
+    },
+    "inquiry": {
+        "name": "Inquiry",
+        "description": "",
+        "active": true,
+        "active_childs": {
+            "field": true,
+            "form": true
+        },
+        "binding": {
+            "interfaces": {
+                "App\\Contracts\\Inquiry": "App\\Repositories\\Inquiry\\Inquiry"
+            }
+        },
+        "acl": {
+            "inquiry": {
+                "label": "Inquiry",
+                "description": "Can access list inquiry",
+                "level": 0,
+                "parent": "",
+                "parent_path": ",11,",
+                "childs": {
+                    "inquiry_create": {
+                        "label": "Create",
+                        "description": "Can create / add inquiry",
+                        "level": 1,
+                        "parent": ",11,",
+                        "parent_path": ",11,1,"
+                    },
+                    "inquiry_update": {
+                        "label": "Update",
+                        "description": "Can edit / update inquiry",
+                        "level": 1,
+                        "parent": ",11,",
+                        "parent_path": ",11,2,"
+                    },
+                    "inquiry_delete": {
+                        "label": "Delete",
+                        "description": "Can delete inquiry",
+                        "level": 1,
+                        "parent": ",11,",
+                        "parent_path": ",11,3,"
+                    },
+                    "inquiry_approval": {
+                        "label": "Approval",
+                        "description": "Can approve inquiry",
+                        "level": 1,
+                        "parent": ",11,",
+                        "parent_path": ",11,4,"
+                    },
+                    "inquiry_field": {
+                        "label": "Field",
+                        "description": "Can access list field",
+                        "level": 1,
+                        "parent": ",11,",
+                        "parent_path": ",11,4,"
+                    },
+                    "inquiry_field_create": {
+                        "label": "Create",
+                        "description": "Can add / create field",
+                        "level": 2,
+                        "parent": ",11,",
+                        "parent_path": ",11,4,1,"
+                    },
+                    "inquiry_field_update": {
+                        "label": "Update",
+                        "description": "Can edit / update field",
+                        "level": 2,
+                        "parent": ",11,",
+                        "parent_path": ",11,4,2,"
+                    },
+                    "inquiry_field_delete": {
+                        "label": "Delete",
+                        "description": "Can delete field",
+                        "level": 2,
+                        "parent": ",11,",
+                        "parent_path": ",11,4,3,"
+                    }
+                }
+            }
+        },
+        "field_type": {
+            "input": {
+                "caption": "Input",
+                "color": "secondary",
+                "icon": "fi fi-rr-edit",
+                "validations": {
+                    "required": "Required",
+                    "email": "Email",
+                    "numeric": "Number"
+                },
+                "form_control": {
+                    "text": "Text",
+                    "textarea": "Textarea"
+                },
+                "form_type": {
+                    "text": "Text",
+                    "number": "Number",
+                    "email": "Email"
+                }
+            }
+        },
+        "api": {
+            "inquiry": "Inquiry",
+            "field": "Field",
+            "form": "Form"
+        },
+        "index_url": {
+            "inquiry": "Inquiry"
+        },
+        "url_list": false,
+        "menu": {
+            "inquiry": "Inquiry"
+        },
+        "widget": {
+            "inquiry": {
+                "caption": "Inquiry",
+                "color": "danger",
+                "icon": "fi fi-rr-envelope"
+            }
+        },
+        "widget_set": {
+            "inquiry": "Inquiry"
+        },
+        "ordering": {
+            "default": {
+                "position": "ASC"
+            },
+            "default_field": {
+                "position": "ASC"
+            },
+            "child": {
+                "position": "Position",
+                "created_at": "Created"
+            },
+            "field": {
+                "position": "Position",
+                "created_at": "Created"
+            }
+        },
+        "approval": {
+            "active": false,
+            "role": "editor"
+        }
+    },
+    "member": {
+        "name": "Members",
+        "description": "",
+        "active": true,
+        "active_childs": {
+            "company_category": true,
+            "company_stack": true,
+            "company_industry": true,
+            "media": true
+        },
+        "binding": {
+            "interfaces": {
+                "App\\MainCms\\Contracts\\Member": "App\\MainCms\\Repositories\\Member\\Member"
+            }
+        },
+        "acl": {
+            "members": {
+                "label": "Members",
+                "description": "Can manage member",
+                "level": 0,
+                "parent": "",
+                "parent_path": ",12,",
+                "childs": {
+                    "company_category": {
+                        "label": "Service Category",
+                        "description": "Can access list category",
+                        "level": 1,
+                        "parent": ",12,",
+                        "parent_path": ",12,1,"
+                    },
+                    "company_category_create": {
+                        "label": "Create",
+                        "description": "Can create / add category",
+                        "level": 2,
+                        "parent": ",12,",
+                        "parent_path": ",12,1,1,"
+                    },
+                    "company_category_update": {
+                        "label": "Update",
+                        "description": "Can edit / update category",
+                        "level": 2,
+                        "parent": ",12,",
+                        "parent_path": ",12,1,2,"
+                    },
+                    "company_category_delete": {
+                        "label": "Delete",
+                        "description": "Can delete category",
+                        "level": 2,
+                        "parent": ",12,",
+                        "parent_path": ",12,1,3,"
+                    },
+                    "company_stack": {
+                        "label": "Expertise",
+                        "description": "Can access list expertise",
+                        "level": 1,
+                        "parent": ",12,",
+                        "parent_path": ",12,2,"
+                    },
+                    "company_stack_create": {
+                        "label": "Create",
+                        "description": "Can create / add expertise",
+                        "level": 2,
+                        "parent": ",12,",
+                        "parent_path": ",12,2,1,"
+                    },
+                    "company_stack_update": {
+                        "label": "Update",
+                        "description": "Can edit / update expertise",
+                        "level": 2,
+                        "parent": ",12,",
+                        "parent_path": ",12,2,2,"
+                    },
+                    "company_stack_delete": {
+                        "label": "Delete",
+                        "description": "Can delete expertise",
+                        "level": 2,
+                        "parent": ",12,",
+                        "parent_path": ",12,2,3,"
+                    },
+                    "company_industry": {
+                        "label": "Industry",
+                        "description": "Can access list industry",
+                        "level": 1,
+                        "parent": ",12,",
+                        "parent_path": ",12,3,"
+                    },
+                    "company_industry_create": {
+                        "label": "Create",
+                        "description": "Can create / add industry",
+                        "level": 2,
+                        "parent": ",12,",
+                        "parent_path": ",12,3,1,"
+                    },
+                    "company_industry_update": {
+                        "label": "Update",
+                        "description": "Can edit / update industry",
+                        "level": 2,
+                        "parent": ",12,",
+                        "parent_path": ",12,3,2,"
+                    },
+                    "company_industry_delete": {
+                        "label": "Delete",
+                        "description": "Can delete industry",
+                        "level": 2,
+                        "parent": ",12,",
+                        "parent_path": ",12,3,3,"
+                    },
+                    "member": {
+                        "label": "Member",
+                        "description": "Can access list member",
+                        "level": 1,
+                        "parent": ",12,",
+                        "parent_path": ",12,4,"
+                    },
+                    "member_create": {
+                        "label": "Create",
+                        "description": "Can create / add member",
+                        "level": 2,
+                        "parent": ",12,",
+                        "parent_path": ",12,4,1,"
+                    },
+                    "member_update": {
+                        "label": "Update",
+                        "description": "Can edit / update member",
+                        "level": 2,
+                        "parent": ",12,",
+                        "parent_path": ",12,4,2,"
+                    },
+                    "member_delete": {
+                        "label": "Delete",
+                        "description": "Can delete member",
+                        "level": 2,
+                        "parent": ",12,",
+                        "parent_path": ",12,4,3,"
+                    },
+                    "member_selected": {
+                        "label": "Selected",
+                        "description": "Can selected member",
+                        "level": 2,
+                        "parent": ",12,",
+                        "parent_path": ",12,4,4,"
+                    },
+                    "member_approval": {
+                        "label": "Approval",
+                        "description": "Can approval member",
+                        "level": 2,
+                        "parent": ",12,",
+                        "parent_path": ",12,4,5,"
+                    },
+                    "member_media": {
+                        "label": "Media",
+                        "description": "Can access list media",
+                        "level": 2,
+                        "parent": ",12,",
+                        "parent_path": ",12,5,"
+                    },
+                    "member_media_create": {
+                        "label": "Create",
+                        "description": "Can create / add media",
+                        "level": 3,
+                        "parent": ",12,",
+                        "parent_path": ",12,5,1,"
+                    },
+                    "member_media_update": {
+                        "label": "Update",
+                        "description": "Can edit / update media",
+                        "level": 3,
+                        "parent": ",12,",
+                        "parent_path": ",12,5,2,"
+                    },
+                    "member_media_delete": {
+                        "label": "Delete",
+                        "description": "Can delete media",
+                        "level": 3,
+                        "parent": ",12,",
+                        "parent_path": ",12,5,3,"
+                    }
+                }
+            }
+        },
+        "api": {
+            "member": "Member",
+            "company_category": "Service Category",
+            "company_stack": "Expertise",
+            "company_industry": "Industry",
+            "media": "Member Media"
+        },
+        "index_url": {
+            "member": "Member"
+        },
+        "url_list": false,
+        "template": {
+            "member": {
+                "caption": "Member",
+                "path": "views/web/members",
+                "custom_path": {
+                    "list": "list",
+                    "detail": "detail"
+                }
+            }
+        },
+        "menu": {
+            "member": "Member"
+        },
+        "widget": {
+            "member": {
+                "caption": "Member",
+                "color": "primary",
+                "icon": "fi fi-rr-edit"
+            }
+        },
+        "widget_set": {
+            "member": "Member"
+        },
+        "ordering": {
+            "default": {
+                "created_at": "DESC"
+            },
+            "default_master": {
+                "position": "asc"
+            },
+            "media": {
+                "position": "Position",
+                "created_at": "Created"
+            }
+        },
+        "approval": {
+            "member": {
+                "active": true,
+                "role": "member"
+            }
+        },
+        "search": true,
+        "company_type": {
+            "PT": "PT",
+            "CV": "CV",
+            "Lainnya": "Lainnya"
+        },
+        "commpany_revenue": {
+            "1": "< 5 M",
+            "2": "5-15 M",
+            "3": "15-50 M",
+            "4": "> 50 M"
+        },
+        "media_category": {
+            "1": "Products",
+            "2": "Portofolios"
+        },
+        "media_social": {
+            "1": "facebook",
+            "2": "instagram",
+            "3": "linkedin",
+            "4": "youtube"
+        },
+        "employees_count": {
+            "1": "2 - 9",
+            "2": "10 - 49",
+            "3": "50 - 249",
+            "4": "250 - 999",
+            "5": "1,000 - 9,999",
+            "6": "10,000+"
+        }
+    }
+}

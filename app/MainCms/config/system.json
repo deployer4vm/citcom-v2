@@ -1,0 +1,181 @@
+{
+    "developer": {
+        "copyright": true,
+        "name": "CITCOM",
+        "url": "https://citcom.id/"
+    },
+    "language": {
+        "multiple": true,
+        "default": "en",
+        "list": {
+            "en": {
+                "name": "English",
+                "name_short": "EN",
+                "icon": "",
+                "locale": "en",
+                "fallback_locale": "en",
+                "faker_locale": "en_US"
+            },
+            "id": {
+                "name": "Indonesia",
+                "name_short": "ID",
+                "icon": "",
+                "locale": "id",
+                "fallback_locale": "id",
+                "faker_locale": "id_ID"
+            }
+        }
+    },
+    "maintenance": {
+        "active": false,
+        "url_unblock": {
+            "0": "admin",
+            "1": "maintenance"
+        }
+    },
+    "file": {
+        "avatar": {
+            "path": "public/avatars/",
+            "file": "assets/template/img/avatars/avatar.png",
+            "mimes": "jpg,jpeg,png,svg,gif,webp",
+            "pixel": "500 x 500",
+            "size": 2048
+        },
+        "config": {
+            "path": "public/config/",
+            "logo": {
+                "file": "website/images/logo/logo-icon-citcom.svg",
+                "mimes": "jpg,jpeg,png,svg,gif,webp",
+                "pixel": "500 x 500",
+                "size": 2048
+            },
+            "logo_small": {
+                "file": "website/images/logo/logo-icon-citcom.svg",
+                "mimes": "jpg,jpeg,png,svg,gif,webp",
+                "pixel": "500 x 500",
+                "size": 2048
+            },
+            "content_cover": {
+                "file": "website/default/cover.jpg",
+                "mimes": "jpg,jpeg,png,svg,webp",
+                "pixel": "500 x 500",
+                "size": 2048
+            },
+            "content_banner": {
+                "file": "website/default/banner.jpg",
+                "mimes": "jpg,jpeg,png,svg,webp",
+                "pixel": "500 x 500",
+                "size": 2048
+            },
+            "open_graph": {
+                "file": "website/images/logo/favicon.png",
+                "mimes": "jpg,jpeg,png,svg,webp",
+                "pixel": "500 x 500",
+                "size": 2048
+            }
+        },
+        "banner": {
+            "path": "public/banner/",
+            "mimes_image": "jpg,jpeg,png,svg,gif,webp",
+            "mimes_video": "mp4,webm",
+            "pixel": "500 x 500",
+            "size": 10240,
+            "thumbnail": {
+                "path": "public/banner/thumbnail/",
+                "mimes": "jpg,jpeg,png,svg,webp",
+                "pixel": "1280 x 720",
+                "size": 2048
+            }
+        },
+        "gallery": {
+            "path": "public/gallery/",
+            "mimes_image": "jpg,jpeg,png,svg",
+            "mimes_video": "mp4,webm",
+            "pixel": "1280 x 720",
+            "size": 2048,
+            "thumbnail": {
+                "path": "public/gallery/thumbnail/",
+                "mimes": "jpg,jpeg,png,svg,webp",
+                "pixel": "1280 x 720",
+                "size": 2048
+            }
+        },
+        "document": {
+            "path": "public/document/",
+            "mimes": "pdf,xls,xlsx,doc,docx,csv,ppt,pptx",
+            "pixel": "1280 x 720",
+            "size": 10240,
+            "thumbnail": {
+                "path": "public/document/thumbnail/",
+                "mimes": "jpg,jpeg,png,svg,webp",
+                "pixel": "1280 x 720",
+                "size": 2048
+            }
+        },
+        "member": {
+            "path": "public/member/",
+            "mimes": "pdf",
+            "pixel": "1280 x 720",
+            "size": 5120,
+            "media": {
+                "path": "public/member/media/",
+                "mimes": "jpg,jpeg,png,svg",
+                "pixel": "1280 x 720",
+                "size": 2048
+            }
+        }
+    },
+    "recaptcha": {
+        "version": {
+            "v2": "V2",
+            "v3": "V3"
+        },
+        "activate": {
+            "login_backend": "Login Backend",
+            "login": "Login",
+            "forgot_password": "Forgot Password",
+            "register": "Register",
+            "activate_account": "Activate Account"
+        }
+    },
+    "template": {
+        "setting": false,
+        "color": "#0084FF",
+        "layout_auth": 1,
+        "layout": 1,
+        "layout_logo": 1,
+        "layout_fixed": 1,
+        "custom_sidenav": 0
+    },
+    "protocol": {
+        "http": "HTTP",
+        "https": "HTTPS",
+        "https_www": "HTTPS with WWW"
+    },
+    "filter": {
+        "limit": {
+            "10": 10,
+            "25": 25,
+            "50": 50,
+            "100": 100
+        },
+        "ordering": {
+            "ASC": "ASC",
+            "DESC": "DESC"
+        },
+        "visitor": {
+            "today": "Today",
+            "current_week": "Current Week",
+            "latest_week": "Latest Week",
+            "current_month": "Current Month",
+            "latest_month": "Latest Month",
+            "current_year": "Current Year",
+            "latest_year": "Latest Year"
+        }
+    },
+    "url": {
+        "search": false,
+        "rssFeed": true,
+        "sitemap": true
+    }
+}

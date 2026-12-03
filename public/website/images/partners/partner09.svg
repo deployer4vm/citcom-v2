@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generator: Adobe Illustrator 27.9.0, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->
+<svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+	 width="256px" height="192px" viewBox="0 0 256 192" style="enable-background:new 0 0 256 192;" xml:space="preserve">
+<style type="text/css">
+	.st0{fill:url(#SVGID_1_);}
+	.st1{fill:url(#SVGID_00000133491961590009195380000003009201336544872582_);}
+	.st2{fill:url(#SVGID_00000115501772728193944430000017780757876616364956_);}
+	.st3{fill:url(#SVGID_00000105420998376920508020000010429737831281677186_);}
+	.st4{fill-rule:evenodd;clip-rule:evenodd;fill:#A4262A;}
+</style>
+<g>
+	<g>
+		<linearGradient id="SVGID_1_" gradientUnits="userSpaceOnUse" x1="70.0095" y1="58.3378" x2="70.0095" y2="121.3424">
+			<stop  offset="0" style="stop-color:#D0482E"/>
+			<stop  offset="1" style="stop-color:#B4213B"/>
+		</linearGradient>
+		<path class="st0" d="M76.9,105c-6-3.7-12-7.5-17.9-11.2c-7.4-4.6-10.8-13.4-8.4-21.8c2.4-8.4,9.9-14,18.6-14H100L90.4,71H69.3
+			c-3,0-5.4,1.8-6.2,4.7c-0.8,2.8,0.3,5.7,2.8,7.2c6,3.8,12,7.5,18,11.3l0.1,0.1l0.1,0.1c11,7.4,13.6,21.9,4.5,31.9
+			c-4.6,5-11,7.5-17.7,7.8c-8.7,0.5-17.6-2.6-25.2-6.6l-5.7-3l6.1-11.4l5.7,3c5.4,2.9,12.2,5.4,18.4,5.1c3.2-0.2,6.6-1.2,8.9-3.6
+			C82.8,113.3,81.3,108,76.9,105L76.9,105z"/>
+		
+			<linearGradient id="SVGID_00000065770887395843639090000009346989219051136667_" gradientUnits="userSpaceOnUse" x1="116.4515" y1="134.3178" x2="116.4515" y2="57.6849">
+			<stop  offset="0" style="stop-color:#D0482E"/>
+			<stop  offset="1" style="stop-color:#B4213B"/>
+		</linearGradient>
+		<polygon style="fill:url(#SVGID_00000065770887395843639090000009346989219051136667_);" points="132.9,58 116.4,111.8 100,58 
+			86.5,58 109.7,134 123.2,134 146.4,58 		"/>
+		
+			<linearGradient id="SVGID_00000044166833117021619790000016472668170669197696_" gradientUnits="userSpaceOnUse" x1="162.8404" y1="57.6856" x2="162.8404" y2="130.612">
+			<stop  offset="0" style="stop-color:#D0482E"/>
+			<stop  offset="1" style="stop-color:#B4213B"/>
+		</linearGradient>
+		<polygon style="fill:url(#SVGID_00000044166833117021619790000016472668170669197696_);" points="179.3,58 162.8,111.8 146.4,58 
+			132.9,58 156.1,134 169.6,134 192.8,58 		"/>
+		
+			<linearGradient id="SVGID_00000111872478008042395740000010153094814280221090_" gradientUnits="userSpaceOnUse" x1="196.7831" y1="134.3178" x2="196.7831" y2="58.3653">
+			<stop  offset="0" style="stop-color:#D0482E"/>
+			<stop  offset="1" style="stop-color:#B4213B"/>
+		</linearGradient>
+		<polygon style="fill:url(#SVGID_00000111872478008042395740000010153094814280221090_);" points="179.3,58 198.5,121 181.5,121 
+			177.6,134 202.5,134 209.2,134 216,134 192.8,58 		"/>
+	</g>
+	<polygon class="st4" points="139.6,80.2 146.4,58 132.9,58 	"/>
+	<polygon class="st4" points="179.3,58 186,80.2 192.8,58 	"/>
+	<polygon class="st4" points="90.4,71 100,58 86.5,58 	"/>
+</g>
+</svg>
