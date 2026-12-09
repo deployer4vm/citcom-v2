@@ -1,4 +1,4 @@
-<?php 
+<?php
 
 return [
 	'gallery' => [
@@ -13,8 +13,7 @@ return [
 		'banner_about_us' => 'DENGAN JARINGAN LUAS DAN KEAHLIAN KAMI DI INDUSTRI TIK, KAMI SIAP MEMBANTU ANGGOTA CITCOM MENCAPAI KESUKSESAN KOMERSIAL.',
 		'short_message_register' => 'Daftarkan segera dan rasakan manfaat menjadi bagian dari Kami!',
 		'member_area_text' => 'Selamat datang di Member Area Portal Citcom, halaman ini memberikan pengalaman menarik bagi Anda untuk dapat mengelola halaman minisite profile perusahaan Anda di Portal Citcom.
-
-Portal Citcom akan menjadi salah satu channel promos bagi profile perusahaan Anda, silakan isi semenarik dan selengkap mungkin, Selamat Berkreasi!',
+Portal Citcom akan menjadi salah satu channel promosi bagi profile perusahaan Anda, silakan isi semenarik dan selengkap mungkin, Selamat Berkreasi!',
 	],
 	'alert' => [
 		'register_success' => 'Terimakasih telah mendaftar menjadi bagian Citcom. Kami akan menghubungi Anda secepatnya.',

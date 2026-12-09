@@ -14,7 +14,7 @@ return [
 		'short_message_register' => 'Dengan bergabung menjadi member',
 		'member_area_text' => 'Selamat datang di Member Area Portal Citcom, halaman ini memberikan pengalaman menarik bagi Anda untuk
                         dapat
-                        mengelola halaman minisite profile perusahaan Anda di Portal Citcom.Portal Citcom akan menjadi salah satu channel promos bagi profile perusahaan Anda, silakan isi semenarik
+                        mengelola halaman minisite profile perusahaan Anda di Portal Citcom.Portal Citcom akan menjadi salah satu channel promosi bagi profile perusahaan Anda, silakan isi semenarik
                         dan
                         selengkap mungkin, Selamat Berkreasi!',
 	],

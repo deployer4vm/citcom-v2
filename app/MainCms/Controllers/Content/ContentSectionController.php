@@ -195,7 +195,10 @@ class ContentSectionController extends BaseController
 
         $blade = 'detail';
         if ($data['read']['template_list_id']) {
-            $blade = 'list.' . Str::replace('.blade.php', '', $data['read']['templateList']['filename']);
+            $template = Str::replace('.blade.php', '', $data['read']['templateList']['filename']);
+            if ($template !== 'election') {
+                $blade = 'list.' . $template;
+            }
         }
 
         // record hits

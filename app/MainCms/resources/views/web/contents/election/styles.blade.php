@@ -1,6 +1,7 @@
 <style>
 .election,.election-directory{--ballot-accent:#713382;--ballot-soft:#f4eef6;--ballot-surface:#fff;--ballot-ink:#263247;--ballot-muted:#526077;--ballot-line:#dbe2eb;line-height:1.65}
 .election{max-width:1180px;margin:0 auto;padding:calc(var(--space-header,100px) + 40px) 24px 64px}
+.election.election--details{padding-top:0}
 .election.election--account,.election-directory{--ballot-accent:#0068c9;--ballot-soft:#edf5ff;color:var(--ballot-ink)}
 .election.election--account{padding:12px 0 48px}.election-directory{max-width:1180px;margin:0 auto;padding:12px 0 48px}
 .election ::selection,.election-directory ::selection{background:var(--ballot-accent);color:#fff}
@@ -23,13 +24,27 @@
 .election-photo-empty{display:flex;align-items:center;justify-content:center;color:var(--ballot-muted)}
 .election-candidate-body{display:flex;flex-direction:column;padding:22px;gap:14px;flex:1}
 .election-candidate-body .election-description{font-size:.875rem;color:var(--ballot-muted);margin:0}
+.election--account .election-candidates{align-items:stretch}
+.election--account .election-candidate{position:relative}
+.election--account .election-candidate-heading{padding:18px 44px;text-align:center}
+.election--account .election-photo{width:calc(100% - 16px);margin-inline:8px;aspect-ratio:3/3.5;flex:none;overflow:hidden;border-radius:6px;background:var(--ballot-soft)}
+.election--account .election-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+.election-profile-photo{width:100%;aspect-ratio:3/4;object-fit:contain;object-position:center;background:var(--ballot-soft);border-radius:6px}
+.election--account .election-candidate-body{padding:16px}
+.election-card-hit-area{position:absolute;inset:0;z-index:1;margin:0;cursor:pointer}
+.election-card-profile{position:relative;z-index:2;align-self:center;margin-top:auto}
+.election-card-indicator{position:absolute;top:14px;right:14px;display:grid;place-items:center;width:24px;height:24px;border:1px solid var(--ballot-muted);border-radius:50%;background:var(--ballot-surface)}
+.election-card-indicator i{display:none;line-height:1;font-size:12px}
+.election-card-radio:checked + .election-card-hit-area .election-card-indicator{border-color:var(--ballot-accent);background:var(--ballot-accent);color:var(--ballot-surface)}
+.election-card-radio:checked + .election-card-hit-area .election-card-indicator i{display:block}
+.election-candidate:has(.election-card-radio:focus-visible){outline:2px solid var(--ballot-accent);outline-offset:3px}
+.election-candidate:has(.election-card-hit-area:hover){border-color:var(--ballot-accent)}
+.election-card-tagline{text-align:center;text-transform:uppercase;font-size:.75rem;font-weight:600;letter-spacing:.025em;color:var(--ballot-muted);margin:0}
 .election-candidate-body details{border-top:1px solid var(--ballot-line)}.election-profile{white-space:pre-line;overflow-wrap:anywhere;font-size:.875rem;padding:0 0 8px}
 .election summary{cursor:pointer;min-height:44px;padding:12px 0;color:var(--ballot-accent);font-size:.8125rem;font-weight:600}
 .election-choice{display:flex;align-items:flex-start;gap:12px;min-height:44px;padding:12px 0;cursor:pointer;font-size:.875rem}
 .election-choice input{width:18px;height:18px;flex-shrink:0;margin-top:3px;accent-color:var(--ballot-accent)}
-.election-candidate .election-choice{margin:auto 0 0;padding:12px;border-radius:6px;background:var(--ballot-soft);color:var(--ballot-accent);font-weight:600}
 .election-candidate:has(input:checked){border-color:var(--ballot-accent);outline:1px solid var(--ballot-accent)}
-.election-candidate:has(input:checked) .election-choice{background:var(--ballot-accent);color:#fff}.election-candidate:has(input:checked) .election-choice input{accent-color:#fff}
 .election-confirm{margin-top:32px;padding:24px;border:1px solid var(--ballot-line);border-radius:12px;background:var(--ballot-surface);color:var(--ballot-ink)}
 .election-confirm h2{color:var(--ballot-ink)!important;margin-bottom:8px}.election-confirm p{margin-bottom:8px}.election-confirm .election-choice{max-width:75ch;margin-bottom:0}
 .election-submit,.election-directory-action{display:inline-flex;min-height:44px;align-items:center;justify-content:center;gap:10px;padding:10px 20px;background:var(--ballot-accent);color:#fff;border:1px solid transparent;border-radius:6px;font-size:.875rem;font-weight:600;cursor:pointer;text-decoration:none!important}
@@ -49,7 +64,7 @@
 .election-directory-receipt{display:flex;align-items:center;gap:7px;font-size:.8125rem;font-weight:600;margin-top:10px;color:#206345}
 .election-directory-empty{padding:32px 0}.election-directory-empty h2{font-size:1.125rem;margin-bottom:8px}.election-directory-empty p{color:var(--ballot-muted);margin:0}.election-directory nav{margin-top:24px}
 .active-dark-mode .election--account,.active-dark-mode .election-directory{--ballot-accent:#86bfff;--ballot-soft:#203750;--ballot-surface:#1d2735;--ballot-ink:#eff3fa;--ballot-muted:#bcc9da;--ballot-line:#46556b}
-.active-dark-mode .election-submit,.active-dark-mode .election-directory-action,.active-dark-mode .election-candidate:has(input:checked) .election-choice{color:#172638}.active-dark-mode .election-directory-receipt{color:#9bd7b8}
+.active-dark-mode .election-submit,.active-dark-mode .election-directory-action{color:#172638}.active-dark-mode .election-directory-receipt{color:#9bd7b8}
 @media(max-width:1000px){.election-candidates{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.election{padding-right:20px;padding-left:20px}.election-candidates{grid-template-columns:1fr;gap:20px}.election-heading{flex-direction:column-reverse;gap:12px}.election-schedule{gap:12px 24px}.election-result{flex-direction:column;gap:8px}.election-result dd{text-align:left}.election-submit,.election-directory-action{width:100%}.election-confirm{padding:20px}.election-directory-list{padding:0 20px}.election-directory-item{grid-template-columns:1fr;gap:20px;padding:24px 0}}
 @media(prefers-reduced-motion:reduce){.election-candidate{transition:none}}

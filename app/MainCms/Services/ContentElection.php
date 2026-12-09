@@ -113,6 +113,11 @@ class ContentElection
             return ['total' => null, 'candidates' => collect()];
         }
 
+        return $this->tally($section);
+    }
+
+    public function tally(ContentSection $section): array
+    {
         $counts = ContentVote::where('section_id', $section->id)
             ->selectRaw('post_id, COUNT(*) AS total')->groupBy('post_id')->pluck('total', 'post_id');
 

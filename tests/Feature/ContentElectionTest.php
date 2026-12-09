@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Facades\Content;
 use App\Http\Middleware\UserActivity;
 use App\Http\Requests\Content\ContentSectionRequest;
 use App\MainCms\Middleware\GlobalData;
@@ -15,11 +16,14 @@ use App\Models\Content\ContentSectionLang;
 use App\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Routing\Route;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class ContentElectionTest extends TestCase
@@ -33,7 +37,21 @@ class ContentElectionTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->assertSame(':memory:', DB::connection()->getDatabaseName());
+        $mysqlDatabase = getenv('CITCOM_ELECTION_TEST_MYSQL_DATABASE');
+        if ($mysqlDatabase !== false) {
+            $this->assertMatchesRegularExpression('/^citcom_election_test_[a-z0-9_]+$/D', $mysqlDatabase);
+            $this->assertContains(config('database.connections.mysql.host'), ['localhost', '127.0.0.1', '::1']);
+            config([
+                'database.default' => 'mysql',
+                'database.connections.mysql.url' => null,
+                'database.connections.mysql.database' => $mysqlDatabase,
+            ]);
+            $this->assertSame($mysqlDatabase, DB::connection()->getDatabaseName());
+            $tableCount = DB::scalar('select count(*) from information_schema.tables where table_schema = database()');
+            $this->assertSame(0, (int) $tableCount, 'Use an empty MySQL test database.');
+        } else {
+            $this->assertSame(':memory:', DB::connection()->getDatabaseName());
+        }
         Carbon::setTestNow(Carbon::parse('2026-12-03 10:00:00'));
         $this->withoutMiddleware([GlobalData::class, UserActivity::class]);
         view()->getFinder()->prependLocation(__DIR__.'/../Fixtures/Election');
@@ -52,6 +70,7 @@ class ContentElectionTest extends TestCase
             $table->id(); $table->string('slug'); $table->boolean('publish')->default(true);
             $table->integer('approval')->default(1); $table->boolean('public')->default(true);
             $table->boolean('detail')->default(true); $table->timestamps(); $table->softDeletes();
+            $table->json('cover')->nullable(); $table->json('banner')->nullable();
         });
         Schema::create('content_posts', function (Blueprint $table) {
             $table->id(); $table->foreignId('section_id')->constrained('content_sections');
@@ -59,6 +78,7 @@ class ContentElectionTest extends TestCase
             $table->integer('approval')->default(1); $table->integer('position')->default(1);
             $table->boolean('public')->default(true);
             $table->json('cover')->nullable(); $table->json('banner')->nullable();
+            $table->json('addon_fields')->nullable();
             $table->dateTime('publish_time')->nullable(); $table->dateTime('publish_end')->nullable();
             $table->timestamps(); $table->softDeletes();
         });
@@ -72,9 +92,11 @@ class ContentElectionTest extends TestCase
         });
         Schema::create('urls', function (Blueprint $table) {
             $table->id(); $table->string('slug');
+            $table->nullableMorphs('urlable'); $table->timestamps(); $table->softDeletes();
         });
         $migration = require base_path('app/MainCms/database/migrations/2026_12_03_000001_add_elections_to_content.php');
         $migration->up();
+        (require base_path('app/MainCms/database/migrations/2026_12_09_000001_add_election_closed_at_to_content_sections.php'))->up();
 
         $this->service = app(ContentElection::class);
         $this->election = $this->makeElection();
@@ -96,6 +118,7 @@ class ContentElectionTest extends TestCase
             'public' => true, 'detail' => true, 'election_enabled' => true,
             'election_status' => 'open', 'election_starts_at' => now()->subHour(),
             'election_ends_at' => now()->addHour(),
+            'cover' => ['filepath' => null], 'banner' => ['filepath' => null],
         ], $attributes));
         ContentSectionLang::create([
             'section_id' => $section->id, 'lang' => 'en', 'name' => 'CITCOM Election',
@@ -111,6 +134,7 @@ class ContentElectionTest extends TestCase
             'section_id' => $section->id, 'slug' => 'candidate-'.uniqid(),
             'publish' => true, 'approval' => 1, 'position' => 1,
             'cover' => ['filepath' => null], 'banner' => ['filepath' => null],
+            'addon_fields' => ['tagline' => 'Candidate introduction'],
         ], $attributes));
         ContentPostLang::create([
             'post_id' => $post->id, 'lang' => 'en', 'title' => 'Candidate '.$post->id,
@@ -287,17 +311,14 @@ class ContentElectionTest extends TestCase
             ->assertOk()->assertSee('100.0%');
     }
 
-    public function test_cms_election_actions_link_to_ballot_and_results_and_explain_access(): void
+    public function test_public_ballot_explains_access_and_requires_the_section_to_be_published(): void
     {
-        $html = view('apps.contents.section.includes.election-actions', ['item' => $this->election])->render();
-        $this->assertStringContainsString(route('content.election.show', $this->election->id), $html);
-        $this->assertStringContainsString(route('content.section.election.results', $this->election->id), $html);
-        $this->assertStringContainsString('approved company', $html);
-        $this->assertStringContainsString('Results are available after voting closes.', $html);
+        $url = route('content.election.show', $this->election->id);
+        $this->get($url)->assertOk()
+            ->assertSee('Each approved company has one vote per election.')
+            ->assertSee('Vote counts and election results will appear after voting closes.');
         $this->election->update(['publish' => false]);
-        $html = view('apps.contents.section.includes.election-actions', ['item' => $this->election])->render();
-        $this->assertStringNotContainsString(route('content.election.show', $this->election->id), $html);
-        $this->assertStringContainsString('Election results', $html);
+        $this->get($url)->assertNotFound();
     }
 
     public function test_account_without_company_can_view_candidates_but_cannot_vote(): void
@@ -373,6 +394,77 @@ class ContentElectionTest extends TestCase
         $this->election->update(['election_status' => 'closed']);
         $this->expectException(ValidationException::class);
         $this->election->update(['election_status' => 'open']);
+    }
+
+    public function test_admin_votes_lock_an_already_validated_schedule_and_early_close_publishes_the_tally(): void
+    {
+        (require database_path('migrations/2024_03_08_235533_create_permission_tables.php'))->up();
+        $role = Role::create(['name' => 'webdev', 'guard_name' => 'web']);
+        foreach (['content', 'content_section', 'content_section_update'] as $permission) {
+            $role->givePermissionTo(Permission::create(['name' => $permission, 'guard_name' => 'web']));
+        }
+        $this->voter->assignRole($role);
+        $this->actingAs($this->voter);
+
+        $otherCandidate = $this->makeCandidate($this->election);
+        $urlRecord = $this->election->indexUrl()->create(['slug' => $this->election->slug]);
+        $originalEnd = $this->election->election_ends_at->copy();
+        $settingsUrl = '/admin/content/section/'.$this->election->id;
+        $validateSettings = function (array $changes) use ($settingsUrl, $urlRecord): ContentSectionRequest {
+            $request = ContentSectionRequest::create($settingsUrl, 'PUT', array_replace([
+                'name_en' => 'CITCOM Election',
+                'description_en' => 'Choose a representative.',
+                'multiple_lang' => false,
+                'slug' => $this->election->slug,
+                'url_id' => $urlRecord->id,
+                'election_enabled' => '1',
+                'election_status' => 'open',
+                'election_starts_at' => $this->election->election_starts_at->format('Y-m-d\TH:i'),
+                'election_ends_at' => $this->election->election_ends_at->format('Y-m-d\TH:i'),
+            ], $changes));
+            $route = (new Route(['PUT'], 'admin/content/section/{id}', []))->bind($request);
+            $request->setRouteResolver(fn () => $route);
+            $request->setContainer($this->app)->setRedirector(app('redirect'));
+            $request->validateResolved();
+
+            return $request;
+        };
+
+        $pendingSettings = $validateSettings(['election_ends_at' => now()->addDay()->format('Y-m-d\TH:i')]);
+        $voteUrl = route('member.elections.vote', $this->election->id);
+        $this->post($voteUrl, ['post_id' => $this->candidate->id, 'confirmed' => 1])->assertSessionHasNoErrors();
+
+        $this->assertFalse(Content::updateSection($this->election->id, $pendingSettings->all()));
+        $this->assertSame($originalEnd->toDateTimeString(), $this->election->fresh()->election_ends_at->toDateTimeString());
+        $this->assertSame('open', $this->election->fresh()->election_status);
+
+        foreach ([$this->candidate, $otherCandidate] as $candidate) {
+            $admin = $this->makeUser()->assignRole($role);
+            Member::create(['user_id' => $admin->id, 'approval' => 1]);
+            $this->actingAs($admin)->post($voteUrl, ['post_id' => $candidate->id, 'confirmed' => 1])
+                ->assertSessionHasNoErrors();
+        }
+        $this->assertSame(3, ContentVote::count());
+
+        $resultsUrl = route('content.section.election.results', $this->election->id);
+        $this->get($resultsUrl)->assertOk()->assertSee('after voting closes')->assertDontSee('66.7%');
+
+        $close = $validateSettings(['election_status' => 'closed']);
+        $this->assertNotFalse(Content::updateSection($this->election->id, $close->all()), Content::error() ?? '');
+        $this->assertTrue(now()->lessThan($originalEnd));
+        $this->assertSame($originalEnd->toDateTimeString(), $this->election->fresh()->election_ends_at->toDateTimeString());
+
+        $results = $this->get($resultsUrl)->assertOk()->assertSee('Candidate Tally')
+            ->assertSee('66.7%')->assertSee('33.3%')->viewData('data')['results'];
+        $this->assertSame(3, $results['total']);
+        $this->assertSame([2, 1], $results['candidates']->pluck('votes')->all());
+        $this->assertSame([$this->candidate->id, $otherCandidate->id], $results['candidates']->pluck('candidate.id')->all());
+
+        $lateAdmin = $this->makeUser()->assignRole($role);
+        Member::create(['user_id' => $lateAdmin->id, 'approval' => 1]);
+        $this->actingAs($lateAdmin)->post($voteUrl, ['post_id' => $candidate->id, 'confirmed' => 1])
+            ->assertSessionHasErrors('vote');
+        $this->assertSame(3, ContentVote::count());
     }
 
     public function test_section_request_accepts_and_persists_html_datetime_values(): void
@@ -469,7 +561,8 @@ class ContentElectionTest extends TestCase
             $this->voter->givePermissionTo($permission);
         }
         $this->makeElection(['election_enabled' => false]);
-        $response = $this->get($url)->assertOk()->assertSee('View candidates &amp; vote', false)->assertSee('Election results');
+        $response = $this->get($url)->assertOk()->assertSee('Election Results')
+            ->assertSee(route('content.section.election.results', $this->election->id), false);
         $this->assertSame(1, $response->viewData('data')['elections']->total());
         $this->assertSame($this->election->id, $response->viewData('data')['elections']->first()->id);
     }
@@ -488,6 +581,68 @@ class ContentElectionTest extends TestCase
         $this->get($url)->assertOk()->assertSee('after voting closes')->assertDontSee('100.0%');
         $this->election->update(['election_status' => 'closed']);
         $this->get($url)->assertOk()->assertSee('100.0%');
+    }
+
+    public function test_live_tally_updates_for_authorized_admin_roles_and_stays_hidden_from_members(): void
+    {
+        (require database_path('migrations/2024_03_08_235533_create_permission_tables.php'))->up();
+        $permissions = [];
+        foreach (['content', 'content_section'] as $permission) {
+            $permissions[] = Permission::create(['name' => $permission, 'guard_name' => 'web']);
+        }
+        $resultUrl = route('content.section.election.results', $this->election->id);
+        $liveUrl = route('content.section.election.results', ['sectionId' => $this->election->id, 'live' => 1]);
+
+        $this->voter->givePermissionTo($permissions);
+        $this->actingAs($this->voter)->get($resultUrl)->assertOk()
+            ->assertSee('after voting closes')->assertDontSee('Votes by Candidate');
+        $this->get($liveUrl)->assertForbidden();
+
+        foreach (['admin', 'super', 'webdev'] as $name) {
+            $role = Role::create(['name' => $name, 'guard_name' => 'web'])->givePermissionTo($permissions);
+            $operator = $this->makeUser()->assignRole($role);
+            $this->actingAs($operator)->get($resultUrl)->assertOk()->assertSee('Votes by Candidate');
+            $this->get($liveUrl)->assertOk()->assertSee('0 votes');
+        }
+
+        $this->castVote();
+        $response = $this->get($liveUrl)->assertOk()->assertSee('1 vote')->assertSee('100.0%');
+        $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
+        $this->actingAs($this->voter)->get(route('member.elections.show', $this->election->id))
+            ->assertOk()->assertDontSee('100.0%');
+    }
+
+    public function test_election_export_and_closure_timestamp_are_only_available_for_final_results(): void
+    {
+        (require database_path('migrations/2024_03_08_235533_create_permission_tables.php'))->up();
+        foreach (['content', 'content_section'] as $permission) {
+            $this->voter->givePermissionTo(Permission::create(['name' => $permission, 'guard_name' => 'web']));
+        }
+
+        $url = route('content.section.election.results', $this->election->id);
+        $exportUrl = route('content.section.election.results', ['sectionId' => $this->election->id, 'export' => 1]);
+        $this->actingAs($this->voter)->get($url)->assertOk()->assertDontSee('Export Results');
+        $this->get($exportUrl)->assertForbidden();
+
+        ContentPostLang::where('post_id', $this->candidate->id)->update(['title' => '=TEST()']);
+        $this->castVote();
+        $this->election->update(['election_status' => 'closed']);
+        $this->assertSame('2026-12-03 10:00:00', $this->election->fresh()->election_closed_at->toDateTimeString());
+        $this->get($url)->assertOk()->assertSee('Export Results')->assertSee('03 Dec 2026, 10:00:00');
+        $csv = $this->get($exportUrl)->assertOk()->assertDownload('election-results-'.$this->election->id.'.csv');
+        $content = $csv->streamedContent();
+        $this->assertStringContainsString('2026-12-03 10:00:00', $content);
+        $this->assertStringContainsString("'=TEST(),1,100.0%,1", $content);
+
+        $scheduled = $this->makeElection(['election_ends_at' => now()]);
+        $scheduledResult = route('content.section.election.results', $scheduled->id);
+        $this->get($scheduledResult)->assertOk()->assertSee('03 Dec 2026, 10:00:00');
+        Carbon::setTestNow(now()->addMinute());
+        $scheduled->update(['election_status' => 'closed']);
+        $this->assertSame('2026-12-03 10:00:00', $scheduled->fresh()->election_closed_at->toDateTimeString());
+
+        DB::table('content_sections')->where('id', $this->election->id)->update(['election_closed_at' => null]);
+        $this->get($url)->assertOk()->assertSee('Not recorded');
     }
 
     public function test_admin_form_renders_existing_schedule_and_validation_fields(): void

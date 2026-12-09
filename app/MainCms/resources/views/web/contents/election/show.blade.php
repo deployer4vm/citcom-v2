@@ -7,19 +7,25 @@
 @section('content')
 @php
     $section = $data['read'];
-    $canVote = $data['state'] === 'open' && $data['company'] && !$data['hasVoted'];
+    $canVote = $data['canVote'];
+    $memberArea = $data['memberArea'];
 @endphp
-<section class="election {{ ($data['memberArea'] ?? false) ? 'election--account' : '' }}" aria-labelledby="election-title">
-    @if ($data['memberArea'] ?? false)
-        <a class="election-back" href="{{ route('member.elections.index') }}"><i class="fi fi-rr-arrow-small-left" aria-hidden="true"></i> Back to Elections</a>
-    @endif
-    <header class="election-header">
+@yield('election-overview')
+<section class="election {{ $memberArea ? 'election--account' : 'election--details font-title' }}"
+    aria-labelledby="{{ $memberArea ? 'election-title' : 'election-page-'.$section->id.'-title' }}">
+    @if ($memberArea)
+        <a class="btn btn-sm btn-default w-icon mb-3" href="{{ route('member.elections.index') }}">
+            <i class="fi fi-rr-arrow-small-left" aria-hidden="true"></i>
+            <span>Back to Elections</span>
+        </a>
+    <header class="election-header card">
+        <div class="card-body">
         <div class="election-heading">
             <div>
                 <h1 id="election-title">{{ $section->fieldLang()?->name ?? __('election.title') }}</h1>
                 <p class="election-description">{{ \App\MainCms\Support\ContentText::fromHtml($section->fieldLang()?->description) }}</p>
             </div>
-            <span class="election-state election-state--{{ $data['state'] }}">{{ ucfirst($data['state']) }}</span>
+            <span class="election-state election-state--{{ $data['state'] }}">{{ __('election.states.'.$data['state'], [], 'en') }}</span>
         </div>
         @if ($section->election_starts_at && $section->election_ends_at)
             <dl class="election-schedule">
@@ -28,8 +34,11 @@
                 <div><dt>Time zone</dt><dd>{{ config('app.timezone') }}</dd></div>
             </dl>
         @endif
-        <p class="election-rule">@lang('election.one_company')</p>
+        </div>
     </header>
+    @else
+        <p class="election-description">{{ \App\MainCms\Support\ContentText::fromHtml($section->fieldLang()?->description) }}</p>
+    @endif
 
     @if (session('success'))
         <p class="election-notice" role="status">{{ session('success') }}</p>
@@ -61,17 +70,24 @@
 
         @if ($data['candidates']->isEmpty())
             <p class="election-notice">@lang('election.no_candidates')</p>
-        @else
+        @elseif ($memberArea || $canVote)
             <form method="POST" action="{{ route(($data['memberArea'] ?? false) ? 'member.elections.vote' : 'content.election.vote', ['section' => $section->id]) }}" id="election-ballot">
                 @csrf
-                <fieldset @disabled(!$canVote) @error('post_id') aria-describedby="candidate-error" @enderror>
-                    <legend><h2>@lang('election.candidates')</h2></legend>
-                    @error('post_id')<p id="candidate-error" role="alert">{{ $message }}</p>@enderror
-                    @include('web.contents.election.list')
-                </fieldset>
+                @error('post_id')<p id="candidate-error" role="alert">{{ $message }}</p>@enderror
+                @if ($memberArea)
+                    <fieldset @error('post_id') aria-describedby="candidate-error" @enderror>
+                        <legend><h2>@lang('election.candidates')</h2></legend>
+                        @include('web.contents.election.list')
+                    </fieldset>
+                @endif
                 @if ($canVote)
-                    <section class="election-confirm" aria-labelledby="confirm-title">
+                    <section class="{{ $memberArea ? 'card mt-4' : 'election-confirm' }}" aria-labelledby="confirm-title">
+                        @if ($memberArea)
+                            <div class="card-header"><h5 class="mb-0" id="confirm-title">@lang('election.confirm_title')</h5></div>
+                            <div class="card-body pt-0">
+                        @else
                         <h2 id="confirm-title">@lang('election.confirm_title')</h2>
+                        @endif
                         <p id="election-selection" role="status" aria-live="polite">@lang('election.select_hint')</p>
                         <label class="election-choice" for="election-confirmed">
                             <input type="checkbox" id="election-confirmed" name="confirmed" value="1" required
@@ -79,7 +95,15 @@
                             <span>@lang('election.confirm_hint')</span>
                         </label>
                         @error('confirmed')<p id="confirmation-error" role="alert">{{ $message }}</p>@enderror
-                        <button type="submit" class="election-submit" id="election-submit">@lang('election.submit')</button>
+                        <button type="submit" class="{{ $memberArea ? 'btn btn-main w-icon mt-2' : 'election-submit' }}" id="election-submit">
+                            @if ($memberArea)
+                                <i class="fi fi-rr-ballot" aria-hidden="true"></i>
+                            @endif
+                            <span>@lang('election.submit')</span>
+                        </button>
+                        @if ($memberArea)
+                            </div>
+                        @endif
                     </section>
                 @endif
             </form>
@@ -96,24 +120,25 @@
         if (!ballot || !document.getElementById('election-submit')) return;
         const selection = document.getElementById('election-selection');
         const confirmation = document.getElementById('election-confirmed');
+        const candidates = Array.from(ballot.elements).filter(input => input.name === 'post_id');
         function updateSelection() {
-            const candidate = ballot.querySelector('input[name="post_id"]:checked');
+            const candidate = candidates.find(input => input.checked);
             selection.textContent = candidate ? @json(__('election.your_choice')) + ' ' + candidate.dataset.candidateName : @json(__('election.select_hint'));
             confirmation.checked = false;
         }
-        ballot.querySelectorAll('input[name="post_id"]').forEach(function (input) {
+        candidates.forEach(function (input) {
             input.addEventListener('change', updateSelection);
         });
         updateSelection();
         ballot.addEventListener('submit', function () {
             const button = document.getElementById('election-submit');
             button.disabled = true;
-            button.textContent = @json(__('election.submitting'));
+            button.querySelector('span').textContent = @json(__('election.submitting'));
         });
         window.addEventListener('pageshow', function () {
             const button = document.getElementById('election-submit');
             button.disabled = false;
-            button.textContent = @json(__('election.submit'));
+            button.querySelector('span').textContent = @json(__('election.submit'));
         });
     })();
 </script>

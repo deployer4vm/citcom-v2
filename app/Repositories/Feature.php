@@ -271,8 +271,10 @@ class Feature extends BaseRepository implements \App\Contracts\Feature
 
             // content cover
             $contentCover = asset(config('cmsConfig.system.file.config.content_cover.file'));
-            if ($configs['default']['content_cover'])
-                $contentCover = Storage::url($configPath.$configs['default']['content_cover']);
+            $customContentCover = $configs['default']['content_cover'];
+            if ($customContentCover && Storage::exists($configPath.$customContentCover)) {
+                $contentCover = Storage::url($configPath.$customContentCover);
+            }
             $config->set('cmsConfig.website.default.content_cover', $contentCover);
 
             // content banner

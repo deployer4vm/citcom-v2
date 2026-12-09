@@ -42,7 +42,6 @@
     <link rel="canonical" href="{{ url()->full() }}" />
     
     <!-- Web Application Manifest -->
-    <link rel="manifest" href="{{ asset('website/favicon/manifest.json') }}">
 
     <!-- Icon -->
     <link rel="apple-touch-icon" sizes="57x57" href="{{ asset('website/favicon/apple-icon-57x57.png') }}">

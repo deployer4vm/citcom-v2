@@ -5,6 +5,7 @@
 @endsection
 
 @section('styles')
+    <link href="https://api.mapbox.com/mapbox-gl-js/v3.4.0/mapbox-gl.css" rel="stylesheet">
     {{-- css tambahan per halaman --}}
     <style>
         #preloader {
@@ -773,7 +774,7 @@
 @endsection
 
 @section('scripts')
-    {{-- scripts tambahan per halaman --}}
+    <script src="https://api.mapbox.com/mapbox-gl-js/v3.4.0/mapbox-gl.js"></script>
 @endsection
 
 @section('jsbody')
@@ -846,7 +847,7 @@
             i as initializeModals,
             s as setupPostEntry,
             a as setupComputedSVG
-        } from "{{ asset('website/js/main.js') }}";
+        } from "{{ asset('website/js/main.js') }}?v={{ filemtime(public_path('website/js/main.js')) }}";
 
         var slug = {!! json_encode($data['read']['slug']) !!};
         var ENDPOINT = "{{ route('member.fe.read', ['slugPost' => ':slug']) }}";

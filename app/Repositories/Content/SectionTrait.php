@@ -9,6 +9,7 @@ use Exception;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Str;
 
@@ -155,6 +156,8 @@ trait SectionTrait
          */
         private function createSection_Validate(&$input): bool
         {
+            unset($input['election_closed_at']);
+
             if (isset($input['slug'])) {
                 $input['slug'] = Str::slug(strip_tags($input['slug']));
             }
@@ -288,7 +291,7 @@ trait SectionTrait
 
         try {
 
-            $update = $this->_autoResourceUpdate('updateSection', [$where, $input]);
+            $update = $this->persistSectionUpdate($oldSection['id'], $where, $input);
             if ($update == false) {
                 throw new Exception($this->errorFull());
                 return false;
@@ -304,8 +307,7 @@ trait SectionTrait
             // create index
             $updateIndexUrl = Master::updateUrlAssociate($getModel['indexUrl']['id'], $input['slug']);
             if (!$updateIndexUrl) {
-                $this->error = Master::error();
-                return false;
+                throw new Exception(Master::error());
             }
 
             DB::commit();
@@ -343,7 +345,7 @@ trait SectionTrait
 
         try {
 
-            $update = $this->_autoResourceUpdate('updateSection', [$where, $input]);
+            $update = $this->persistSectionUpdate($oldSection['id'], $where, $input);
             if ($update == false) {
                 throw new Exception($this->errorFull());
                 return false;
@@ -360,6 +362,24 @@ trait SectionTrait
             ]).' : '.$e->getMessage();
             return false;
         }
+    }
+
+    private function persistSectionUpdate(int $id, $where, array $input): bool
+    {
+        unset($input['election_closed_at']);
+
+        $electionFields = ['election_enabled', 'election_status', 'election_starts_at', 'election_ends_at'];
+        if (array_intersect($electionFields, array_keys($input)) === []) {
+            return (bool) $this->_autoResourceUpdate('updateSection', [$where, $input]);
+        }
+
+        return DB::transaction(function () use ($id, $input) {
+            // Take the same lock as vote() before checking whether the schedule is still editable.
+            $section = ContentSection::whereKey($id)->lockForUpdate()->firstOrFail();
+            $fields = $this->_filterAllowField($input, Schema::getColumnListing($section->getTable()));
+
+            return $section->fill($fields)->save();
+        });
     }
 
     /**

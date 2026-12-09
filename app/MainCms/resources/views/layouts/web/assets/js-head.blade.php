@@ -1,4 +1,4 @@
-<script type="module" crossorigin src="{{ asset('website/js/main.js') }}"></script>
-<link rel="stylesheet" crossorigin href="{{ asset('website/css/main.css') }}">
-<script src='https://api.mapbox.com/mapbox-gl-js/v3.4.0/mapbox-gl.js'></script>
-<link href='https://api.mapbox.com/mapbox-gl-js/v3.4.0/mapbox-gl.css' rel='stylesheet' />
+@php($websiteScript = 'website/js/main.js')
+<script type="module" crossorigin src="{{ asset($websiteScript) }}?v={{ filemtime(public_path($websiteScript)) }}"></script>
+@php($websiteStyles = 'website/css/main.css')
+<link rel="stylesheet" crossorigin href="{{ asset($websiteStyles) }}?v={{ filemtime(public_path($websiteStyles)) }}">

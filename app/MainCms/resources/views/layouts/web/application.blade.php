@@ -29,7 +29,6 @@
     <!-- Icon -->
     @include('layouts.web.assets.icon')
     <!-- Css -->
-    @include('layouts.web.assets.css')
     @yield('styles')
     <!-- jsHead -->
     @include('layouts.web.assets.js-head')
@@ -43,8 +42,6 @@
 <body @yield('body-attribute')>
 
     <div id="app">
-        @include('layouts.web.components.preload')
-
         @yield('layout-content')
 
         <!-- jS -->

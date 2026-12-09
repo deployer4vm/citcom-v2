@@ -26,6 +26,7 @@ class ContentSection extends Model
         'election_enabled' => 'boolean',
         'election_starts_at' => 'datetime',
         'election_ends_at' => 'datetime',
+        'election_closed_at' => 'datetime',
         'cover' => 'array',
         'banner' => 'array',
         'addon_fields' => 'array',

@@ -1,4 +1,4 @@
-@php($electionState = app(\App\MainCms\Services\ContentElection::class)->state($item))
+{{-- @php($electionState = app(\App\MainCms\Services\ContentElection::class)->state($item))
 <div class="mt-2">
     <span class="badge badge-{{ $electionState === 'open' ? 'success' : 'secondary' }}">{{ ucfirst($electionState) }}</span>
     <div class="d-flex flex-wrap mt-2">
@@ -11,4 +11,4 @@
     @if ($electionState !== 'closed')
         <small class="d-block">Results are available after voting closes.</small>
     @endif
-</div>
+</div> --}}

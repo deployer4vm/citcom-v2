@@ -12,7 +12,7 @@
                 <label for="election-enabled" class="custom-control-label">@lang('election.enable')</label>
             </div>
             @error('election_enabled')<div class="text-danger" role="alert">{{ $message }}</div>@enderror
-            <p class="form-text text-muted mb-0">@lang('election.admin_hint')</p>
+            {{-- <p class="form-text text-muted mb-0">@lang('election.admin_hint')</p> --}}
         </div>
         <div id="election-settings">
             <p>@lang('election.one_company')</p>
@@ -39,7 +39,7 @@
                     </div>
                 @endforeach
             </div>
-            <small class="text-muted">@lang('election.lock_hint')</small>
+            <small class="text-muted">*@lang('election.lock_hint')</small>
         </div>
     </div>
 </div>
