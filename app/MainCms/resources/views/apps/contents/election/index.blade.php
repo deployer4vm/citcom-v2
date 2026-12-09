@@ -81,7 +81,7 @@
                                             title="Election Results" aria-label="Election Results">
                                             <i class="fi fi-rr-chart-histogram" aria-hidden="true"></i>
                                         </a>
-                                        @if (auth()->user()->can('content') && auth()->user()->can('content_section') && auth()->user()->can('content_post'))
+                                        @if (($item['config']['post'] ?? false) && (auth()->user()->can('elections') || (auth()->user()->can('content') && auth()->user()->can('content_section') && auth()->user()->can('content_post'))))
                                             <a class="btn icon-btn btn-sm btn-primary"
                                                 href="{{ route('content.section.post.list', ['sectionId' => $item->id]) }}"
                                                 title="Manage Candidates" aria-label="Manage Candidates">

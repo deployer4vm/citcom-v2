@@ -4,6 +4,7 @@ use App\Http\Controllers\Content\ContentCategoryController;
 use App\Http\Controllers\Content\ContentPostController;
 use App\Http\Controllers\Content\ContentPostMediaController;
 use App\Http\Controllers\Content\ContentSectionController;
+use App\Http\Middleware\ManageContentPost;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('admin/content')->middleware(['auth', 'permission:content'])->name('content.')->group(function () {
@@ -88,26 +89,24 @@ Route::prefix('admin/content')->middleware(['auth', 'permission:content'])->name
 
         //--- post
         Route::prefix('{sectionId}/post')->middleware('permission:content_post')->name('post.')->group(function () {
-            Route::get('/', [ContentPostController::class, 'list'])
-                ->name('list');
-
-            Route::get('/create', [ContentPostController::class, 'create'])
-                ->name('create')
-                ->middleware('permission:content_post_create');
-            Route::post('/store', [ContentPostController::class, 'store'])
-                ->name('store')
-                ->middleware('permission:content_post_create');
+            Route::withoutMiddleware(['permission:content', 'permission:content_section', 'permission:content_post'])
+                ->group(function () {
+                    Route::get('/', [ContentPostController::class, 'list'])
+                        ->name('list')->middleware(ManageContentPost::class);
+                    Route::middleware(ManageContentPost::class.':content_post_create')->group(function () {
+                        Route::get('/create', [ContentPostController::class, 'create'])->name('create');
+                        Route::post('/store', [ContentPostController::class, 'store'])->name('store');
+                    });
+                    Route::middleware(ManageContentPost::class.':content_post_update')->group(function () {
+                        Route::get('/{id}/edit', [ContentPostController::class, 'edit'])->whereNumber('id')->name('edit');
+                        Route::put('/{id}', [ContentPostController::class, 'update'])->whereNumber('id')->name('update');
+                    });
+                });
             Route::put('/reset-position', [ContentPostController::class, 'resetPosition'])
                 ->name('resetPosition')
                 ->middleware('permission:content_post_update');
             Route::post('/position-drag', [ContentPostController::class, 'positionDrag'])
                 ->name('positionDrag')
-                ->middleware('permission:content_post_update');
-            Route::get('/{id}/edit', [ContentPostController::class, 'edit'])
-                ->name('edit')
-                ->middleware('permission:content_post_update');
-            Route::put('/{id}', [ContentPostController::class, 'update'])
-                ->name('update')
                 ->middleware('permission:content_post_update');
             Route::put('/{id}/publish', [ContentPostController::class, 'publish'])
                 ->name('publish')

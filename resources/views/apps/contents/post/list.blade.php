@@ -47,14 +47,14 @@
                         </form>
                     </a>
                     @endif
-                    @can('content_post_create')
+                    @if (request()->attributes->getBoolean('managingElectionCandidates') || auth()->user()->can('content_post_create'))
                     <a href="{{ route('content.section.post.create', ['sectionId' => $data['section']['id']]) }}" class="btn btn-main w-icon" title="@lang('global.button.add_new_attribute', [
                             'attribute' => __('content.post.data.name')
                         ])">
                         <i class="fi fi-rr-add"></i>
                         <span>@lang('content.post.data.name')</span>
                     </a>
-                    @endcan
+                    @endif
                 </div>
 
                 <!-- Modal Filter -->
@@ -342,7 +342,7 @@
                                     </a>
                                     @endif
                                     {{-- edit --}}
-                                    @can('content_post_update')
+                                    @if (request()->attributes->getBoolean('managingElectionCandidates') || auth()->user()->can('content_post_update'))
                                     <a href="{{ route('content.section.post.edit', ['sectionId' => $item['section_id'], 'id' => $item['id']]) }}"
                                         class="btn icon-btn btn-sm btn-success"
                                         title="@lang('global.button.edit_attribute', [
@@ -350,7 +350,7 @@
                                         ])">
                                         <i class="fi fi-rr-pencil"></i>
                                     </a>
-                                    @endcan
+                                    @endif
                                     {{-- delete --}}
                                     @if (auth()->user()->can('content_post_delete') && !$item['locked'])
                                     <button type="button" class="btn icon-btn btn-sm btn-danger swal-delete"

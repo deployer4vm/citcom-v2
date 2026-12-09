@@ -47,7 +47,8 @@ class ContentPostController extends ParentController
             $data['section']['config']['post_order_type']
         ];
 
-        if (Auth::user()->hasRole('member') && $sectionId == 1) {
+        $managingCandidates = $request->attributes->getBoolean('managingElectionCandidates');
+        if (!$managingCandidates && Auth::user()->hasRole('member') && $sectionId == 1) {
             $this->output['params']['filter'][] = ['created_by', Auth::user()->id];
         }
 
@@ -62,7 +63,7 @@ class ContentPostController extends ParentController
 
         $data['categories'] = Content::listCategory([[['section_id', $sectionId], ['publish', 1]]], 0, false);
 
-        if (Auth::user()->hasRole("member")) {
+        if (!$managingCandidates && Auth::user()->hasRole("member")) {
             return view('apps.contents.post.list', compact('data'), [
                 'title' => $data['section']->fieldLang()['name'] . ' - ' . __('content.post.data.name'),
                 'breadcrumbs' => [
@@ -72,12 +73,14 @@ class ContentPostController extends ParentController
                 ],
             ]);
         } else {
+            $routeBack = route($managingCandidates ? 'feature.elections' : 'content.section.list');
+
             return view('apps.contents.post.list', compact('data'), [
                 'title' => $data['section']->fieldLang()['name'] . ' - ' . __('content.post.data.name'),
-                'routeBack' => route('content.section.list'),
+                'routeBack' => $routeBack,
                 'breadcrumbs' => [
                     __('content.name') => '',
-                    __('content.section.data.name') => route('content.section.list'),
+                    __('content.section.data.name') => $routeBack,
                     __('content.post.data.name') => ''
                 ],
             ]);
@@ -87,6 +90,10 @@ class ContentPostController extends ParentController
 
     public function store(ContentPostRequest $request, int $sectionId): RedirectResponse
     {
+        if ($request->attributes->getBoolean('managingElectionCandidates')) {
+            return parent::store($request, $sectionId);
+        }
+
         $input = $request->all();
         $input['section_id'] = $sectionId;
         $input['multiple_lang'] = (bool) $request->input('multiple_lang');
@@ -145,6 +152,10 @@ class ContentPostController extends ParentController
 
     public function update(ContentPostRequest $request, int $sectionId, int $id): RedirectResponse
     {
+        if ($request->attributes->getBoolean('managingElectionCandidates')) {
+            return parent::update($request, $sectionId, $id);
+        }
+
         $input = $request->all();
         $input['section_id'] = $sectionId;
         $input['multiple_lang'] = (bool) $request->input('multiple_lang');

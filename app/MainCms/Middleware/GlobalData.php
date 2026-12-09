@@ -29,6 +29,8 @@ class GlobalData
             if ($user && !$user->hasBackendRole()) {
                 if ($user->can('elections')) {
                     abort_unless($request->routeIs('dashboard', 'feature.elections', 'content.section.election.results',
+                        'content.section.post.list', 'content.section.post.create', 'content.section.post.store',
+                        'content.section.post.edit', 'content.section.post.update',
                         'user.profile', 'user.profile.*') || $request->is('admin/user/profile'), 404);
                 } else {
                     abort_if(config('cmsConfig.module.user.auth.login'), 404);

@@ -682,14 +682,42 @@ class ContentElectionTest extends TestCase
         (require base_path('app/MainCms/database/migrations/2026_12_09_000002_add_elections_permission.php'))->up();
         $permission = Permission::findByName('elections');
         $this->assertSame('Elections', $permission->label);
-        $acl = app(\App\Repositories\User\UserAcl::class);
-        $tree = collect($acl->listPermissionTree());
-        $this->assertSame([], $tree->firstWhere('name', 'elections')['childs']);
+        Permission::create(['name' => 'feature', 'level' => 0, 'parent_path' => ',2,']);
 
         $committee = (new Role)->forceFill(['name' => 'committee', 'level' => 6, 'with_permission' => true]);
         $committee->save();
         $committee->syncPermissions(['elections']);
         $operator = $this->makeUser()->assignRole($committee);
+        (require base_path('app/MainCms/database/migrations/2026_12_09_000003_move_elections_permission_under_feature.php'))->up();
+        $tree = collect(app(\App\Repositories\User\UserAcl::class)->listPermissionTree());
+        $this->assertNull($tree->firstWhere('name', 'elections'));
+        $this->assertContains('elections', array_column($tree->firstWhere('name', 'feature')['childs'], 'name'));
+        $this->assertSame($permission->id, Permission::findByName('elections')->id);
+
+        Schema::table('content_sections', function (Blueprint $table) {
+            $table->json('config')->nullable();
+            $table->json('addon_fields')->nullable();
+        });
+        Schema::table('content_posts', function (Blueprint $table) {
+            foreach (['multiple_lang', 'locked', 'detail', 'selected'] as $field) {
+                $table->boolean($field)->default(false);
+            }
+            $table->json('config')->nullable();
+            $table->unsignedBigInteger('created_by')->nullable();
+            $table->unsignedBigInteger('updated_by')->nullable();
+        });
+        Schema::create('content_categories', function (Blueprint $table) {
+            $table->id();
+            $table->unsignedBigInteger('section_id');
+            $table->boolean('publish');
+            $table->softDeletes();
+        });
+        $this->election->update(['config' => [
+            'post' => true, 'post_order_by' => 'position', 'post_order_type' => 'ASC',
+            'category' => false, 'post_selected' => false,
+        ]]);
+        $otherSection = $this->makeElection(['election_enabled' => false]);
+        $otherPost = $this->makeCandidate($otherSection);
         $results = route('content.section.election.results', $this->election->id);
         $live = route('content.section.election.results', ['sectionId' => $this->election->id, 'live' => 1]);
         $export = route('content.section.election.results', ['sectionId' => $this->election->id, 'export' => 1]);
@@ -699,14 +727,39 @@ class ContentElectionTest extends TestCase
         $this->withMiddleware(GlobalData::class);
         $this->actingAs($operator)->get(route('dashboard'))->assertRedirect(route('feature.elections'));
         $this->get(route('feature.elections'))->assertOk()->assertSee('Election Results')
-            ->assertDontSee('Manage Candidates')->assertDontSee('Election Settings');
+            ->assertSee('Manage Candidates')->assertDontSee('Election Settings');
         $this->assertStringContainsString(route('feature.elections'), view('layouts.apps.includes.sidenav')->render());
         $this->get($results)->assertOk()->assertSee('Votes by Candidate');
         $this->get($live)->assertOk();
         $this->get($export)->assertForbidden();
         $this->get(route('content.section.list'))->assertNotFound();
-        $this->get(route('content.section.post.list', ['sectionId' => $this->election->id]))->assertNotFound();
+        $this->get(route('content.section.post.list', $otherSection))->assertNotFound();
         $this->get(route('user.list'))->assertNotFound();
+
+        app()->setLocale('en');
+        $form = [
+            'title_en' => 'New candidate', 'intro_en' => 'Introduction', 'content_en' => 'Candidate statement',
+            'slug' => 'new-candidate', 'publish' => 1,
+            'cover' => ['file' => '/filemanager/candidate.jpg'], 'banner' => ['file' => '/filemanager/banner.jpg'],
+        ];
+        $sectionId = $this->election->id;
+        $list = route('content.section.post.list', $sectionId);
+        $this->get($list)->assertOk()
+            ->assertSee(route('content.section.post.create', $sectionId))
+            ->assertSee(route('content.section.post.edit', [$sectionId, $this->candidate->id]));
+        \App\Facades\User\User::shouldReceive('createUserLog')->twice();
+        $this->post(route('content.section.post.store', $otherSection), $form)->assertNotFound();
+        $this->putJson(route('content.section.post.update', [$sectionId, $otherPost->id]), $form)->assertNotFound();
+        $this->delete(route('content.section.post.delete.force', [$sectionId, $this->candidate->id]))->assertNotFound();
+        $this->post(route('content.section.post.store', $sectionId), $form)->assertRedirect($list);
+        $newCandidate = ContentPost::where('slug', 'new-candidate')->firstOrFail();
+        $this->assertEquals($sectionId, $newCandidate->section_id);
+        $form['title_en'] = 'Updated candidate';
+        $this->put(route('content.section.post.update', [$sectionId, $newCandidate->id]), $form + ['approval' => 0, 'selected' => 1])
+            ->assertRedirect($list);
+        $this->assertSame('Updated candidate', $newCandidate->langs()->firstOrFail()->title);
+        $this->assertEquals(1, $newCandidate->fresh()->approval);
+        $this->assertFalse((bool) $newCandidate->fresh()->selected);
 
         $this->election->update(['election_status' => 'closed']);
         $this->get($export)->assertOk()->assertDownload('election-results-'.$this->election->id.'.csv');

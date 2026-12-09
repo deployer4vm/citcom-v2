@@ -10,6 +10,7 @@
         <div class="col-xl-12 col-lg-12 col-md-12">
 
             @php
+                $managingCandidates = request()->attributes->getBoolean('managingElectionCandidates');
                 $checkPosition =
                     auth()->user()->can('content_post_update') &&
                     ($data['section']['config']['post_order_by'] == 'position' ||
@@ -49,8 +50,8 @@
                                 </form>
                             </a>
                         @endif
-                        @if (!auth()->user()->hasRole('member') || $data['section']['id'] != 3)
-                            @can('content_post_create')
+                        @if ($managingCandidates || !auth()->user()->hasRole('member') || $data['section']['id'] != 3)
+                            @if ($managingCandidates || auth()->user()->can('content_post_create'))
                                 <a href="{{ route('content.section.post.create', ['sectionId' => $data['section']['id']]) }}"
                                     class="btn btn-main w-icon" title="@lang('global.button.add_new_attribute', [
                                         'attribute' => __('content.post.data.name'),
@@ -58,7 +59,7 @@
                                     <i class="fi fi-rr-add"></i>
                                     <span>@lang('content.post.data.name')</span>
                                 </a>
-                            @endcan
+                            @endif
                         @endif
                     </div>
 
@@ -406,15 +407,15 @@
                                             @endif
                                             {{-- edit --}}
 
-                                            @if (!auth()->user()->hasRole('member') || $data['section']['id'] != 3)
-                                                @can('content_post_update')
+                                            @if ($managingCandidates || !auth()->user()->hasRole('member') || $data['section']['id'] != 3)
+                                                @if ($managingCandidates || auth()->user()->can('content_post_update'))
                                                     <a href="{{ route('content.section.post.edit', ['sectionId' => $item['section_id'], 'id' => $item['id']]) }}"
                                                         class="btn icon-btn btn-sm btn-success" title="@lang('global.button.edit_attribute', [
                                                             'attribute' => __('content.post.name'),
                                                         ])">
                                                         <i class="fi fi-rr-pencil"></i>
                                                     </a>
-                                                @endcan
+                                                @endif
                                                 {{-- delete --}}
                                                 @if (auth()->user()->can('content_post_delete') && !$item['locked'])
                                                     <button type="button"

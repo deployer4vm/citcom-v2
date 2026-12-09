@@ -67,12 +67,14 @@ class ContentPostController extends BaseController
 
         $data['categories'] = Content::listCategory([[['section_id', $sectionId], ['publish', 1]]], 0, false);
 
+        $routeBack = route($request->attributes->getBoolean('managingElectionCandidates') ? 'feature.elections' : 'content.section.list');
+
         return view('apps.contents.post.list', compact('data'), [
             'title' => $data['section']->fieldLang()['name'].' - '.__('content.post.data.name'),
-            'routeBack' => route('content.section.list'),
+            'routeBack' => $routeBack,
             'breadcrumbs' => [
                 __('content.name') => '',
-                __('content.section.data.name') => route('content.section.list'),
+                __('content.section.data.name') => $routeBack,
                 __('content.post.data.name') => ''
             ],
         ]);
@@ -163,7 +165,7 @@ class ContentPostController extends BaseController
      */
     public function store(ContentPostRequest $request, int $sectionId): RedirectResponse
     {
-        $input = $request->all();
+        $input = $this->postInput($request);
         $input['section_id'] = $sectionId;
         $input['multiple_lang'] = (bool)$request->input('multiple_lang');
         $input['publish'] = (bool)$request->input('publish');
@@ -208,9 +210,8 @@ class ContentPostController extends BaseController
     public function edit(Request $request, int $sectionId, int $id): View
     {
         $data['section'] = Content::getSectionModel(['id' => $sectionId]);
-        $data['post'] = Content::getPostModel(['id' => $id]);
-        if (!$data['section'] && !$data['post'])
-            return abort(404);
+        $data['post'] = Content::getPostModel(['id' => $id, 'section_id' => $sectionId]);
+        abort_unless($data['section'] && $data['post'], 404);
 
         $data['languages'] = $this->listLanguage();
         $data['categories'] = Content::listCategory(
@@ -256,7 +257,11 @@ class ContentPostController extends BaseController
      */
     public function update(ContentPostRequest $request, int $sectionId, int $id): RedirectResponse
     {
-        $input = $request->all();
+        $where = [['id', $id], ['section_id', $sectionId]];
+        $oldData = Content::getPost($where);
+        abort_unless($oldData, 404);
+
+        $input = $this->postInput($request);
         $input['section_id'] = $sectionId;
         $input['multiple_lang'] = (bool)$request->input('multiple_lang');
         $input['publish'] = (bool)$request->input('publish');
@@ -266,9 +271,8 @@ class ContentPostController extends BaseController
         $input['updated_at'] = now()->format('Y-m-d H:i:s');
         $input['updated_by'] = Auth::user()['id'];
         $input['query'] = ['sectionId' => $sectionId];
-        $oldData = Content::getPost($id);
         
-        $data = Content::updatePost($id, $input);
+        $data = Content::updatePost($where, $input);
         if ($data) {
             User::createUserLog([
                 'ip_address' => $request->ip(),
@@ -291,6 +295,18 @@ class ContentPostController extends BaseController
         }
 
         return redirect()->back()->with('failed', Content::error());
+    }
+
+    private function postInput(ContentPostRequest $request): array
+    {
+        if ($request->attributes->getBoolean('managingElectionCandidates')) {
+            return $request->except([
+                'id', 'approval', 'selected', 'position', 'hits', 'created_at', 'created_by',
+                'updated_at', 'updated_by', 'deleted_at', 'deleted_by',
+            ]);
+        }
+
+        return $request->all();
     }
 
     /**

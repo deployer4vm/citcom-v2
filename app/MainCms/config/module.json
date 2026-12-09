@@ -147,16 +147,15 @@
                         "level": 1,
                         "parent": ",2,",
                         "parent_path": ",2,5,"
+                    },
+                    "elections": {
+                        "label": "Elections",
+                        "description": "Can add and edit candidates, monitor live results, and export final results",
+                        "level": 1,
+                        "parent": ",2,",
+                        "parent_path": ",2,6,"
                     }
                 }
-            },
-            "elections": {
-                "label": "Elections",
-                "description": "Can view elections, monitor live results, and export final results",
-                "level": 0,
-                "parent": "",
-                "parent_path": ",elections,",
-                "childs": {}
             }
         }
     },
