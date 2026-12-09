@@ -57,7 +57,7 @@ class UserAuth extends BaseRepository implements \App\Contracts\User\UserAuth
             $remember = $input['remember'] ? true : false;
             $auth = Auth::validate(array_merge($input['forms'], ['active' => 1]));
             if ($auth) {
-                if (config('two-factor.required', true) || $isUserExist->hasTwoFactorAuthentication()) {
+                if (config('two-factor.required') || $isUserExist->hasTwoFactorAuthentication()) {
                     app(\App\Services\TwoFactorAuthentication::class)->begin(
                         request(), $isUserExist, $remember, ($input['type'] ?? null) === 'backend'
                     );

@@ -17,4 +17,5 @@ Route::prefix('account/security')->name('two-factor.settings.')->middleware('aut
     Route::post('setup', [TwoFactorController::class, 'startSetup'])->middleware('throttle:two-factor')->name('start');
     Route::post('confirm', [TwoFactorController::class, 'confirmSettings'])->middleware('throttle:two-factor')->name('confirm');
     Route::post('recovery-codes', [TwoFactorController::class, 'regenerateRecoveryCodes'])->middleware('throttle:two-factor')->name('recovery');
+    Route::post('disable', [TwoFactorController::class, 'disable'])->middleware('throttle:two-factor')->name('disable');
 });

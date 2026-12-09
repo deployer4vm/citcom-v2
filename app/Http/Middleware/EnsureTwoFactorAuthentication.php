@@ -36,7 +36,7 @@ class EnsureTwoFactorAuthentication
                 !hash_equals(app(TwoFactorAuthentication::class)->marker($user), (string) $request->session()->get('two_factor.verified')))) {
                 return $this->requireSignIn($request);
             }
-            if (config('two-factor.required', true) && !$user->hasTwoFactorAuthentication() && !$request->routeIs('two-factor.settings.*')) {
+            if (config('two-factor.required') && !$user->hasTwoFactorAuthentication() && !$request->routeIs('two-factor.settings.*')) {
                 return $request->expectsJson() ? response()->json(['message' => 'Two-factor setup required.'], 403)
                     : redirect()->route('two-factor.settings.show');
             }

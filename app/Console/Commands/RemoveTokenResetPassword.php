@@ -2,9 +2,8 @@
 
 namespace App\Console\Commands;
 
-use Carbon\Carbon;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Password;
 
 class RemoveTokenResetPassword extends Command
 {
@@ -27,17 +26,7 @@ class RemoveTokenResetPassword extends Command
      */
     public function handle()
     {
-        $passwordReset = DB::table('password_resets')->get();
-        $timeNow = now()->format('Y-m-d H');
-
-        foreach ($passwordReset as $key => $value) {
-            $createdAt = Carbon::parse($value->created_at)->addHours(3)->format('Y-m-d H');
-            if ($timeNow >= $createdAt)
-                DB::table('password_resets')->where('token', $value->token)->delete();
-                
-                // sleep(rand(1, 5));
-        }
-
-        $this->info('Remove token expired reset password success');
+        Password::broker()->getRepository()->deleteExpired();
+        $this->info('Expired password reset tokens cleared.');
     }
 }

@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
@@ -14,18 +13,11 @@ use Illuminate\Validation\ValidationException;
 
 class ResetPasswordController extends Controller
 {   
-    public function redirectPath()
+    public function __construct()
     {
         if (!config('cmsConfig.module.user.auth.forgot_password')) {
-            return abort(404);
+            abort(404);
         }
-
-        if (method_exists($this, 'redirectTo')) {
-            return $this->redirectTo();
-        }
-
-        return property_exists($this, 'redirectTo') ? 
-            $this->redirectTo : (config('cmsConfig.module.user.auth.login') ? '/' : '/admin/dashboard');
     }
 
     /**
@@ -107,7 +99,7 @@ class ResetPasswordController extends Controller
     {
         return $request->only(
             'email', 'password', 'password_confirmation', 'token'
-        );
+        ) + ['active' => true];
     }
 
     /**
@@ -126,8 +118,6 @@ class ResetPasswordController extends Controller
         $user->save();
 
         event(new PasswordReset($user));
-
-        $this->guard()->login($user);
     }
 
     /**
@@ -151,11 +141,14 @@ class ResetPasswordController extends Controller
      */
     protected function sendResetResponse(Request $request, $response)
     {
+        $request->session()->forget('two_factor');
+        $request->session()->regenerate(true);
+
         if ($request->wantsJson()) {
             return new JsonResponse(['message' => trans($response)], 200);
         }
 
-        return redirect($this->redirectPath())
+        return redirect()->route(config('cmsConfig.module.user.auth.login') ? 'login.fe' : 'login')
                             ->with('status', trans($response));
     }
 
@@ -187,15 +180,5 @@ class ResetPasswordController extends Controller
     public function broker()
     {
         return Password::broker();
-    }
-
-    /**
-     * Get the guard to be used during password reset.
-     *
-     * @return \Illuminate\Contracts\Auth\StatefulGuard
-     */
-    protected function guard()
-    {
-        return Auth::guard();
     }
 }

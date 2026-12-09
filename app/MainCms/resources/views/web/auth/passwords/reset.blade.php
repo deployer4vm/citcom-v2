@@ -13,6 +13,8 @@
     <input type="hidden" name="token" value="{{ $token }}">
     <input type="hidden" name="email" value="{{ $email ?? old('email') }}" 
         required autocomplete="email">
+    @include('components.field-error', ['field' => 'email'])
+    @include('components.field-error', ['field' => 'token'])
 
     <!-- password -->
     <div class="form-group">

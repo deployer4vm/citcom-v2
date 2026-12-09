@@ -112,9 +112,6 @@
                     </span>
                 </a>
                 <div class="dropdown-menu dropdown-menu-right">
-                    <a href="{{ route('two-factor.settings.show') }}" class="dropdown-item" title="Security">
-                        <i class="fi fi-rr-shield-check text-primary" aria-hidden="true"></i>Security
-                    </a>
                     <a href="{{ route('user.profile') }}" class="dropdown-item" title="@lang('user.profile.name')">
                         <i class="fi fi-rr-man-head text-primary"></i>@lang('user.profile.name')
                     </a>

@@ -7,6 +7,8 @@ use App\Models\User;
 use App\Services\TwoFactorAuthentication;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class TwoFactorController extends Controller
@@ -74,6 +76,9 @@ class TwoFactorController extends Controller
         $secret = $this->twoFactor->secret($request, $user);
         $codes = $this->twoFactor->enroll($user, $secret, $input['code']);
         $target = $this->twoFactor->finish($request, $user->fresh());
+        if ($request->routeIs('two-factor.settings.confirm')) {
+            $target = route('user.profile');
+        }
         return $this->page('recovery', compact('codes', 'target'));
     }
 
@@ -117,7 +122,7 @@ class TwoFactorController extends Controller
         ]);
         $codes = DB::transaction(function () use ($request, $input) {
             $user = User::whereKey($request->user()->id)->lockForUpdate()->firstOrFail();
-            if (!\Illuminate\Support\Facades\Hash::check($input['current_password'], $user->password)) {
+            if (!Hash::check($input['current_password'], $user->password)) {
                 throw ValidationException::withMessages(['current_password' => 'The password is incorrect.']);
             }
             $this->twoFactor->verify($user, $input['code'], null);
@@ -128,6 +133,41 @@ class TwoFactorController extends Controller
             return $codes;
         });
         return $this->page('recovery', ['codes' => $codes, 'target' => route('two-factor.settings.show')]);
+    }
+
+    public function disable(Request $request)
+    {
+        abort_if(config('two-factor.required'), 403);
+
+        $input = $request->validateWithBag('disableTwoFactor', [
+            'current_password' => 'required|current_password:web',
+            'code' => ['required', 'regex:/^\d{6}$/D'],
+        ]);
+
+        try {
+            DB::transaction(function () use ($request, $input) {
+                $user = User::whereKey($request->user()->id)->lockForUpdate()->firstOrFail();
+                if (!Hash::check($input['current_password'], $user->password)) {
+                    throw ValidationException::withMessages(['current_password' => 'The password is incorrect.']);
+                }
+
+                $this->twoFactor->verify($user, $input['code'], null);
+                $user->forceFill([
+                    'two_factor_secret' => null,
+                    'two_factor_confirmed_at' => null,
+                    'two_factor_last_step' => null,
+                    'two_factor_recovery_codes' => null,
+                    'remember_token' => Str::random(60),
+                ])->save();
+            });
+        } catch (ValidationException $exception) {
+            throw $exception->errorBag('disableTwoFactor');
+        }
+
+        $request->session()->forget('two_factor');
+        $request->session()->regenerate(true);
+
+        return redirect()->route('user.profile');
     }
 
     public function cancel(Request $request)

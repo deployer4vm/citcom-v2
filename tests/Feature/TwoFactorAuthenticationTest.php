@@ -7,11 +7,13 @@ use App\MainCms\Middleware\GlobalData;
 use App\Models\User;
 use App\Services\TwoFactorAuthentication;
 use App\Services\UserImpersonation;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
@@ -77,10 +79,10 @@ class TwoFactorAuthenticationTest extends TestCase
         }
     }
 
-    public function test_profile_explains_required_two_factor_setup_for_unenrolled_accounts(): void
+    public function test_profile_offers_optional_two_factor_setup_for_unenrolled_accounts(): void
     {
         $html = view('apps.users.includes.two-factor-status', ['data' => ['user' => $this->user]])->render();
-        $this->assertStringContainsString('Setup required', $html);
+        $this->assertStringContainsString('Disabled', $html);
         $this->assertStringContainsString('Set up authenticator', $html);
         $this->assertStringNotContainsString('Enabled on', $html);
     }
@@ -324,23 +326,81 @@ class TwoFactorAuthenticationTest extends TestCase
         $this->twoFactor->verify($this->user->fresh(), null, $oldCodes[0]);
     }
 
-    public function test_security_settings_do_not_offer_a_disable_endpoint(): void
+    public function test_verified_user_can_disable_optional_two_factor_with_password_and_code(): void
     {
-        $this->assertNull(Route::getRoutes()->getByName('two-factor.settings.disable'));
-        $this->actingAs($this->user)->get(route('two-factor.settings.show'))->assertDontSee('Disable');
+        config(['two-factor.required' => false]);
+        [$secret] = $this->enable();
+        $this->actingAs($this->user)->withSession(['two_factor.verified' => $this->twoFactor->marker($this->user)]);
+        $this->get(route('two-factor.settings.show'))->assertOk()->assertSee('Disable two-factor authentication');
+
+        $disable = route('two-factor.settings.disable');
+        $code = $this->totp->getCurrentOtp($secret);
+        $this->post($disable, ['current_password' => 'wrong', 'code' => $code])
+            ->assertSessionHasErrorsIn('disableTwoFactor', 'current_password');
+        $this->assertTrue($this->user->fresh()->hasTwoFactorAuthentication());
+
+        $this->post($disable, ['current_password' => self::PASSWORD, 'code' => $code])
+            ->assertRedirect(route('user.profile'))->assertSessionMissing('two_factor');
+        $user = $this->user->fresh();
+        $this->assertNull($user->two_factor_secret);
+        $this->assertNull($user->two_factor_recovery_codes);
+        $this->assertNull($user->two_factor_confirmed_at);
+        $this->assertNull($user->two_factor_last_step);
+
+        Auth::logout();
+        $this->post(route('login'), ['username' => $user->username, 'password' => self::PASSWORD])
+            ->assertRedirect(route('dashboard'))->assertSessionMissing('two_factor.pending');
+        $this->assertAuthenticatedAs($user);
     }
 
     public function test_existing_account_can_enroll_only_after_password_confirmation(): void
     {
+        config(['two-factor.required' => false]);
         $this->actingAs($this->user);
         $this->post(route('two-factor.settings.start'), ['current_password' => self::PASSWORD])
             ->assertRedirect(route('two-factor.settings.setup'));
         $response = $this->get(route('two-factor.settings.setup'))->assertOk()->assertViewHas('secret');
         $secret = $response->viewData('secret');
-        $this->get('/__tests/protected')->assertRedirect(route('two-factor.settings.show'));
-        $this->post(route('two-factor.settings.confirm'), ['code' => $this->totp->getCurrentOtp($secret)])
-            ->assertOk()->assertSee('Save your recovery codes');
         $this->get('/__tests/protected')->assertOk();
+        $this->post(route('two-factor.settings.confirm'), ['code' => $this->totp->getCurrentOtp($secret)])
+            ->assertOk()->assertSee('Save your recovery codes')->assertViewHas('target', route('user.profile'));
+        $this->get('/__tests/protected')->assertOk();
+    }
+
+    public function test_forgot_password_link_resets_password_and_preserves_two_factor(): void
+    {
+        config([
+            'two-factor.required' => false,
+            'cmsConfig.module.user.auth.forgot_password' => true,
+            'cmsConfig.website.package.recaptcha_activate.forgot_password' => false,
+        ]);
+        (require database_path('migrations/2014_10_12_100000_create_password_reset_tokens_table.php'))->up();
+        Notification::fake();
+        [$secret] = $this->enable();
+
+        $this->get(route('password.email'))->assertOk();
+        $this->from(route('password.email'))->post(route('password.email'), ['email' => $this->user->email])
+            ->assertRedirect(route('password.email'))->assertSessionHas('status');
+        $notification = Notification::sent($this->user, ResetPassword::class)->sole();
+        $resetUrl = $notification->toMail($this->user)->actionUrl;
+        $this->get($resetUrl)->assertOk()->assertSee($notification->token);
+
+        $newPassword = 'New-password-456!';
+        $payload = [
+            'email' => $this->user->email, 'token' => $notification->token,
+            'password' => $newPassword, 'password_confirmation' => $newPassword,
+        ];
+        $this->from($resetUrl)->post(route('password.update'), $payload)
+            ->assertRedirect(route(config('cmsConfig.module.user.auth.login') ? 'login.fe' : 'login'))
+            ->assertSessionHas('status');
+        $this->assertGuest();
+        $this->assertTrue(Hash::check($newPassword, $this->user->fresh()->password));
+        $this->assertSame($secret, $this->user->fresh()->two_factor_secret);
+        $this->from($resetUrl)->post(route('password.update'), $payload)->assertSessionHasErrors('email');
+
+        $this->post(route('login'), ['username' => $this->user->username, 'password' => $newPassword])
+            ->assertRedirect(route('two-factor.challenge'));
+        $this->assertGuest();
     }
 
     public function test_guest_cannot_open_security_settings_or_submit_a_challenge_without_password(): void
