@@ -3,10 +3,13 @@
 namespace App\MainCms\Controllers\Content;
 
 use App\Base\BaseController;
+use App\Http\Controllers\DashboardController;
 use App\MainCms\Models\ContentVote;
 use App\MainCms\Services\ContentElection;
 use App\Models\Content\ContentSection;
+use App\Services\UserImpersonation;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 class ElectionController extends BaseController
 {
@@ -50,20 +53,10 @@ class ElectionController extends BaseController
         }
 
         $election = app(ContentElection::class);
-        $company = $election->company($request->user());
         $data = [
             'memberArea' => $request->routeIs('member.elections.show'),
-            'read' => $section,
-            'state' => $election->state($section),
-            'company' => $company,
-            'hasVoted' => $company && ContentVote::where('section_id', $section->id)
-                ->where('member_id', $company->id)->exists(),
-            'candidates' => $election->candidates($section)->orderBy('position')->orderBy('id')->get(),
-            'results' => $election->results($section),
-        ];
+        ] + $election->ballot($section, $election->company($request->user()), !$request->attributes->has(UserImpersonation::class));
 
-        $data['canVote'] = $data['state'] === 'open' && $company && !$data['hasVoted']
-            && !$request->attributes->has(\App\Services\UserImpersonation::class);
         $view = $data['memberArea'] ? 'web.contents.election.show' : 'web.contents.section.list.election';
 
         return view($view, compact('data'), [
@@ -73,11 +66,30 @@ class ElectionController extends BaseController
 
     public function store(Request $request, int $section)
     {
-        $input = $request->validate([
-            'post_id' => 'required|integer|min:1',
-            'confirmed' => 'accepted',
-        ]);
-        app(ContentElection::class)->vote(ContentSection::findOrFail($section), $request->user(), (int) $input['post_id']);
+        $dashboard = $request->routeIs('member.dashboard.elections.vote');
+        if ($dashboard) {
+            abort_unless(config('cmsConfig.module.content.active_childs.section'), 404);
+            abort_unless($request->user()->hasRole('member'), 403);
+            $dashboardUrl = route(DashboardController::routeFor($request->user())).'#dashboard-elections';
+        }
+
+        try {
+            $input = $request->validate([
+                'post_id' => 'required|integer|min:1',
+                'confirmed' => 'accepted',
+            ]);
+            app(ContentElection::class)->vote(ContentSection::findOrFail($section), $request->user(), (int) $input['post_id']);
+        } catch (ValidationException $exception) {
+            if ($dashboard) {
+                $exception->errorBag('dashboardElection')->redirectTo($dashboardUrl);
+            }
+
+            throw $exception;
+        }
+
+        if ($dashboard) {
+            return redirect()->to($dashboardUrl)->with('dashboardElectionVote', true);
+        }
 
         return redirect()->route($request->routeIs('member.elections.vote') ? 'member.elections.show' : 'content.election.show', ['section' => $section])
             ->with('success', __('election.vote_success'));
@@ -86,10 +98,9 @@ class ElectionController extends BaseController
     public function memberIndex(Request $request)
     {
         abort_unless(config('cmsConfig.module.content.active_childs.section'), 404);
-        $elections = ContentSection::with('langs')->where('election_enabled', true)
-            ->where('publish', true)->where('approval', 1)->where('detail', true)
-            ->whereIn('election_status', ['open', 'closed'])->orderByDesc('id')->paginate(15);
-        $company = app(ContentElection::class)->company($request->user());
+        $election = app(ContentElection::class);
+        $elections = $election->memberElections()->with('langs')->orderByDesc('id')->paginate(15);
+        $company = $election->company($request->user());
         $votedIds = $company ? ContentVote::where('member_id', $company->id)
             ->whereIn('section_id', $elections->pluck('id'))->pluck('section_id')->all() : [];
         $data = compact('elections', 'company', 'votedIds');

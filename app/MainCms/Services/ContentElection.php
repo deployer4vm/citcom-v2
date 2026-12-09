@@ -7,13 +7,54 @@ use App\MainCms\Models\Member\Member;
 use App\Models\Content\ContentPost;
 use App\Models\Content\ContentSection;
 use App\Models\User;
+use App\Services\UserImpersonation;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\QueryException;
+use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class ContentElection
 {
+    public function memberElections(): Builder
+    {
+        return ContentSection::where('election_enabled', true)->where('publish', true)
+            ->where('approval', 1)->where('detail', true)->whereIn('election_status', ['open', 'closed']);
+    }
+
+    public function dashboardBallots(Request $request): Collection
+    {
+        $sections = $this->memberElections()->orderByDesc('id')->get()
+            ->groupBy(fn (ContentSection $section) => $this->state($section));
+        $visible = $sections->get('open', collect())->concat($sections->get('scheduled', collect()));
+
+        if ($visible->isEmpty()) {
+            $visible = $sections->get('closed', collect())->take(1);
+        }
+
+        $company = $this->company($request->user());
+        $canParticipate = !$request->attributes->has(UserImpersonation::class);
+
+        return $visible->map(fn (ContentSection $section) => $this->ballot($section, $company, $canParticipate));
+    }
+
+    public function ballot(ContentSection $section, ?Member $company, bool $canParticipate): array
+    {
+        $state = $this->state($section);
+        $hasVoted = $company && ContentVote::where('section_id', $section->id)->where('member_id', $company->id)->exists();
+
+        return [
+            'read' => $section,
+            'state' => $state,
+            'company' => $company,
+            'hasVoted' => $hasVoted,
+            'candidates' => $this->candidates($section)->orderBy('position')->orderBy('id')->get(),
+            'results' => $this->results($section),
+            'canVote' => $canParticipate && $state === 'open' && $company && !$hasVoted,
+        ];
+    }
+
     public function state(ContentSection $section): string
     {
         if (!$section->election_enabled || !in_array($section->election_status, ['open', 'closed'], true)) {

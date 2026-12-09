@@ -1,6 +1,9 @@
 @extends('layouts.apps.layout')
 
 @section('styles')
+    @if ($showElections)
+        @include('web.contents.election.styles')
+    @endif
     <link rel="stylesheet" href="{{ asset('assets/template/vendor/libs/morris/morris.css') }}">
     <style>
         .morris-hover-point {
@@ -44,6 +47,35 @@
             <i class="fi fi-rr-sensor-alert"></i>
             @lang('dashboard.alert.maintenance')
         </div>
+    @endif
+
+    @if ($showElections)
+        <section class="election-dashboard mb-4" id="dashboard-elections" aria-labelledby="dashboard-elections-title">
+            <div class="d-flex flex-wrap align-items-center justify-content-between mb-2">
+                <h2 class="h4 mb-2" id="dashboard-elections-title">Elections</h2>
+                <a class="btn btn-sm btn-default mb-2" href="{{ route('member.elections.index') }}">View All Elections</a>
+            </div>
+
+            @if (session('dashboardElectionVote'))
+                <p class="alert alert-success" role="status">@lang('election.vote_success')</p>
+            @endif
+            @if ($errors->dashboardElection->any())
+                <div class="alert alert-danger" role="alert">
+                    <p class="font-weight-bold mb-1">@lang('election.vote_failed')</p>
+                    <ul class="mb-0">
+                        @foreach ($errors->dashboardElection->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
+            @forelse ($dashboardElections as $ballot)
+                @include('web.contents.election.ballot', ['data' => ['memberArea' => true] + $ballot, 'onDashboard' => true])
+            @empty
+                <p class="text-muted mb-0">No elections are available.</p>
+            @endforelse
+        </section>
     @endif
 
     <div class="row">
@@ -225,4 +257,7 @@
         });
     </script>
     @include('components.toastr')
+    @if ($showElections)
+        @include('web.contents.election.ballot-script')
+    @endif
 @endsection

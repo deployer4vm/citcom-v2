@@ -7,6 +7,8 @@
 .election ::selection,.election-directory ::selection{background:var(--ballot-accent);color:#fff}
 .election h1,.election-directory h1{font-size:clamp(1.75rem,3vw,2.5rem);font-weight:600;line-height:1.25;letter-spacing:-.025em;margin:0;overflow-wrap:anywhere}
 .election--account h1,.election-directory h1{font-size:clamp(1.6rem,2.4vw,2rem)}
+.election-dashboard{max-width:1180px;margin-inline:auto}
+.election-dashboard .election-title{font-size:clamp(1.35rem,2vw,1.75rem);font-weight:600;line-height:1.25;margin:0;overflow-wrap:anywhere}
 .election h2{font-size:1.25rem;font-weight:600;margin:0 0 20px}
 .election .election-candidate h3{color:var(--ballot-ink)!important;font-size:1.2rem;line-height:1.4;font-weight:600;margin:0;overflow-wrap:anywhere}
 .election-header{margin-bottom:32px}.election-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;margin-bottom:18px}

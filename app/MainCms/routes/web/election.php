@@ -14,6 +14,8 @@ Route::middleware('language')->group(function () {
             ->whereNumber('section')->name('member.elections.show');
         Route::post('account/elections/{section}/vote', [ElectionController::class, 'store'])
             ->whereNumber('section')->middleware('throttle:10,1')->name('member.elections.vote');
+        Route::post('account/dashboard/elections/{section}/vote', [ElectionController::class, 'store'])
+            ->whereNumber('section')->middleware('throttle:10,1')->name('member.dashboard.elections.vote');
     });
 
     Route::get('elections/{section}', [ElectionController::class, 'show'])

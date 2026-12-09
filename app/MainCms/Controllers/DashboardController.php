@@ -3,17 +3,18 @@
 namespace App\MainCms\Controllers;
 
 use App\Base\BaseController;
-use Illuminate\Support\Facades\Auth;
+use App\Http\Controllers\DashboardController as AccountDashboard;
+use App\MainCms\Services\ContentElection;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class DashboardController extends BaseController
 {
-    public function __construct()
+    public function index(Request $request, ContentElection $election, AccountDashboard $dashboard): RedirectResponse|View
     {
-        if (
-            !config('cmsConfig.module.user.auth.login') ||
-            Auth::user()->hasRole(config('cmsConfig.module.user.auth.role_backend'))
-        ) {
-            return redirect()->route('dashboard');
-        }
+        return AccountDashboard::routeFor($request->user()) === 'dashboard.fe'
+            ? $dashboard->index($request, $election)
+            : redirect()->route('dashboard');
     }
 }

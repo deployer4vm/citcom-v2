@@ -21,6 +21,8 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
+use Livewire\Component;
+use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -155,6 +157,16 @@ class ContentElectionTest extends TestCase
     private function castVote(): ContentVote
     {
         return $this->service->vote($this->election, $this->voter, $this->candidate->id);
+    }
+
+    private function prepareDashboard(): void
+    {
+        (require database_path('migrations/2024_03_08_235533_create_permission_tables.php'))->up();
+        Role::create(['name' => 'member', 'guard_name' => 'web']);
+
+        foreach (['document.latest-document-file', 'member.latest-member', 'suggest.latest-suggest'] as $widget) {
+            Livewire::component($widget, ElectionDashboardWidgetStub::class);
+        }
     }
 
     public function test_approved_company_can_cast_one_vote(): void
@@ -447,7 +459,8 @@ class ContentElectionTest extends TestCase
         $this->assertSame(3, ContentVote::count());
 
         $resultsUrl = route('content.section.election.results', $this->election->id);
-        $this->get($resultsUrl)->assertOk()->assertSee('after voting closes')->assertDontSee('66.7%');
+        $this->get(route('member.elections.show', $this->election->id))->assertOk()
+            ->assertSee('after voting closes')->assertDontSee('66.7%');
 
         $close = $validateSettings(['election_status' => 'closed']);
         $this->assertNotFalse(Content::updateSection($this->election->id, $close->all()), Content::error() ?? '');
@@ -535,6 +548,85 @@ class ContentElectionTest extends TestCase
             ->assertOk()->assertSee('linked to an approved company')->assertSee('View candidates')
             ->assertDontSee('Choose candidate &amp; vote', false);
         $this->assertSame(1, $response->viewData('data')['elections']->total());
+    }
+
+    public function test_member_can_submit_and_confirm_a_ballot_on_the_dashboard(): void
+    {
+        config(['cmsConfig.module.user.auth.login' => false]);
+        $this->prepareDashboard();
+        $this->voter->assignRole('member');
+        $dashboard = route('dashboard');
+        $voteUrl = route('member.dashboard.elections.vote', $this->election->id);
+        $dashboardAnchor = $dashboard.'#dashboard-elections';
+        $choice = ['post_id' => $this->candidate->id];
+
+        $this->actingAs($this->voter)->get(route('dashboard.fe'))->assertRedirect($dashboard);
+        $this->get($dashboard)->assertOk()->assertSee('CITCOM Election')
+            ->assertSee('Candidate '.$this->candidate->id)->assertSee($voteUrl, false)
+            ->assertSee('type="radio"', false)->assertSee('name="confirmed"', false)
+            ->assertDontSee('Total company votes');
+
+        $this->post($voteUrl, $choice)->assertRedirect($dashboardAnchor)
+            ->assertSessionHasErrors('confirmed', null, 'dashboardElection');
+        $this->assertSame(0, ContentVote::count());
+        $this->get($dashboard)->assertOk()->assertSee(__('election.vote_failed'));
+
+        $this->post($voteUrl, $choice + ['confirmed' => 1])->assertRedirect($dashboardAnchor);
+        $this->get($dashboard)->assertOk()->assertSee(__('election.vote_success'))
+            ->assertSee(__('election.already_voted'))->assertDontSee($voteUrl, false);
+        $this->assertDatabaseHas('content_votes', $choice + ['member_id' => $this->company->id]);
+
+        $this->post($voteUrl, $choice + ['confirmed' => 1])->assertRedirect($dashboardAnchor)
+            ->assertSessionHasErrors('vote', null, 'dashboardElection');
+        $this->assertSame(1, ContentVote::count());
+
+        $this->election->update(['election_status' => 'closed']);
+        $this->get($dashboard)->assertOk()->assertSee('100.0%')->assertDontSee($voteUrl, false);
+    }
+
+    public function test_member_with_separate_frontend_login_votes_on_the_frontend_dashboard(): void
+    {
+        config(['cmsConfig.module.user.auth.login' => true, 'cmsConfig.module.user.auth.role_backend' => ['admin']]);
+        $this->prepareDashboard();
+        $this->voter->assignRole('member');
+        $dashboard = route('dashboard.fe');
+        $voteUrl = route('member.dashboard.elections.vote', $this->election->id);
+
+        $this->actingAs($this->voter)->get($dashboard)->assertOk()->assertSee($voteUrl, false);
+        $sidebar = view('layouts.apps.includes.sidenav')->render();
+        $this->assertStringContainsString('href="'.$dashboard.'"', $sidebar);
+        $this->post($voteUrl, ['post_id' => $this->candidate->id, 'confirmed' => 1])
+            ->assertRedirect($dashboard.'#dashboard-elections');
+        $this->get($dashboard)->assertOk()->assertSee(__('election.vote_success'));
+    }
+
+    public function test_dashboard_only_offers_ballots_to_eligible_members_in_open_elections(): void
+    {
+        $this->prepareDashboard();
+        $dashboard = route('dashboard');
+        $voteUrl = route('member.dashboard.elections.vote', $this->election->id);
+        $choice = ['post_id' => $this->candidate->id, 'confirmed' => 1];
+
+        $this->post($voteUrl, $choice)->assertRedirect();
+        $this->actingAs($this->voter)->get($dashboard)->assertOk()->assertDontSee('dashboard-elections');
+        $this->post($voteUrl, $choice)->assertForbidden();
+
+        $this->voter->assignRole('member');
+        $second = $this->makeElection();
+        $this->makeCandidate($second);
+        $scheduled = $this->makeElection(['election_starts_at' => now()->addMinutes(15)]);
+        $upcomingCandidate = $this->makeCandidate($scheduled);
+        $unpublished = $this->makeElection(['publish' => false]);
+        $hiddenCandidate = $this->makeCandidate($unpublished);
+        $this->get($dashboard)->assertOk()->assertSee('id="election-ballot-'.$this->election->id.'"', false)
+            ->assertSee('id="election-ballot-'.$second->id.'"', false)->assertSee('NOT STARTED')
+            ->assertSee('Candidate '.$upcomingCandidate->id)->assertDontSee('Candidate '.$hiddenCandidate->id)
+            ->assertDontSee(route('member.dashboard.elections.vote', $scheduled->id), false);
+
+        $this->company->update(['approval' => 0]);
+        $this->get($dashboard)->assertOk()->assertSee(__('election.not_eligible'))->assertDontSee($voteUrl, false);
+        $this->post($voteUrl, $choice)->assertSessionHasErrors('vote', null, 'dashboardElection');
+        $this->assertSame(0, ContentVote::count());
     }
 
     public function test_member_without_company_can_render_the_account_navigation(): void
@@ -662,5 +754,13 @@ class ContentElectionTest extends TestCase
         $this->assertFalse(Schema::hasTable('content_votes'));
         $this->assertFalse(Schema::hasColumn('content_sections', 'election_enabled'));
         $this->assertSame(1, DB::table('content_posts')->count());
+    }
+}
+
+class ElectionDashboardWidgetStub extends Component
+{
+    public function render(): string
+    {
+        return '<div></div>';
     }
 }

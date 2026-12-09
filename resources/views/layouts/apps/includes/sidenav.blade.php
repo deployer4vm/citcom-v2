@@ -1,12 +1,16 @@
+@php
+    $dashboardRoute = \App\Http\Controllers\DashboardController::routeFor(auth()->user());
+@endphp
+
 <div id="layout-sidenav" class="layout-sidenav{{ config('cmsConfig.system.template.layout') == 3 ? '-horizontal' : '' }} sidenav sidenav-{{ config('cmsConfig.system.template.layout') == 3 ? 'horizontal' : 'vertical' }}">
     @if (config('cmsConfig.system.template.layout') != 3)
     <!-- Brand demo (see assets/css/demo/demo.css) -->
     <div class="app-brand demo">
         @if (config('cmsConfig.system.template.layout') == 2)
-        <a href="{{ route('dashboard') }}" class="app-brand-logo demo">
+        <a href="{{ route($dashboardRoute) }}" class="app-brand-logo demo">
             <img src="{{ config('cmsConfig.website.default.logo') }}" alt="{{ config('cmsConfig.website.default.web_name') }}">
         </a>
-        <a href="{{ route('dashboard') }}" class="app-brand-text demo sidenav-text">{{ config('cmsConfig.website.default.web_name') }}</a>
+        <a href="{{ route($dashboardRoute) }}" class="app-brand-text demo sidenav-text">{{ config('cmsConfig.website.default.web_name') }}</a>
         @endif
         <a href="javascript:void(0)" class="layout-sidenav-toggle sidenav-link ml-auto">
             <i class="fi fi-rr-caret-left"></i>
@@ -21,8 +25,8 @@
     <!-- Links -->
     <ul class="sidenav-inner{{ config('cmsConfig.system.template.layout') != 3 ? ' py-1' : '' }}">
         <!-- Dashboard -->
-        <li class="sidenav-item {{ request()->is('admin/dashboard') ? 'active' : '' }}">
-            <a href="{{ route('dashboard') }}" class="sidenav-link" title="@lang('dashboard.name')">
+        <li class="sidenav-item {{ request()->routeIs($dashboardRoute) ? 'active' : '' }}">
+            <a href="{{ route($dashboardRoute) }}" class="sidenav-link" title="@lang('dashboard.name')">
                 <div class="sidenav-icon">
                     <i class="fi fi-rr-dashboard"></i>
                 </div>
