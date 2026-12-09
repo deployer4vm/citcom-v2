@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Http\Controllers\DashboardController;
 use App\Models\User;
 use BaconQrCode\Renderer\Image\SvgImageBackEnd;
 use BaconQrCode\Renderer\ImageRenderer;
@@ -44,7 +45,7 @@ class TwoFactorAuthentication
         }
         $user = User::find($pending['id']);
         if (!$user || !$user->active || !hash_equals($pending['password_hash'], hash('sha256', $user->password)) ||
-            ($pending['backend'] && !$user->hasRole(config('cmsConfig.module.user.auth.role_backend')))) {
+            ($pending['backend'] && !$user->canSignInToBackend())) {
             $request->session()->forget('two_factor');
             return null;
         }
@@ -150,7 +151,7 @@ class TwoFactorAuthentication
     public function finish(Request $request, User $user): string
     {
         $pending = $request->session()->get('two_factor.pending');
-        $target = $pending && !$pending['backend'] ? route('home') : route('dashboard');
+        $target = $pending && !$pending['backend'] ? route('home') : route(DashboardController::routeFor($user));
         Auth::login($user, (bool) ($pending['remember'] ?? false));
         $request->session()->regenerate();
         $request->session()->forget('two_factor');

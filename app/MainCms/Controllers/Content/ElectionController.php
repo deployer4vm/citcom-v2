@@ -121,7 +121,7 @@ class ElectionController extends BaseController
         if ($export) {
             abort_unless($state === 'closed', 403);
         }
-        $canMonitor = $request->user()->hasRole('admin|super|webdev');
+        $canMonitor = $request->user()->can('elections') || $request->user()->hasRole('admin|super|webdev');
         $showChart = $canMonitor && in_array($state, ['open', 'closed'], true);
         if ($request->boolean('live')) {
             abort_unless($showChart, 403);
@@ -145,7 +145,7 @@ class ElectionController extends BaseController
                 ->header('Cache-Control', 'private, no-store');
         }
 
-        $backToElections = $request->user()->can('feature');
+        $backToElections = $request->user()->canAny(['elections', 'feature']);
         $backUrl = route($backToElections ? 'feature.elections' : 'content.section.list');
 
         return response()->view('apps.contents.election.results', compact('data') + [

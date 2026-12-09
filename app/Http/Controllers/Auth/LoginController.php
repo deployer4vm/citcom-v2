@@ -6,6 +6,7 @@ use App\Facades\User\UserAuth;
 use App\Base\BaseController;
 use App\Facades\User\User;
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\DashboardController;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Mail\User\LoginFailed;
 use Illuminate\Http\Request;
@@ -67,11 +68,6 @@ class LoginController extends BaseController
 
         $login = UserAuth::login($input);
         if ($login) {
-            $redirect = redirect()->route('dashboard');
-            if ($request->segment(1) == 'login') {
-                $redirect = redirect()->route('home');
-            }
-
             User::deleteLoginFailed([
                 ['ip_address' => $request->ip()],
                 ['user_type', $userType]
@@ -81,7 +77,8 @@ class LoginController extends BaseController
                 return redirect()->route('two-factor.challenge');
             }
 
-            return $redirect->with('success', __('auth.login.alert.success'));
+            $destination = $request->segment(1) === 'login' ? 'home' : DashboardController::routeFor($request->user());
+            return redirect()->route($destination)->with('success', __('auth.login.alert.success'));
         }
 
         $getError = UserAuth::error();

@@ -5,7 +5,6 @@ namespace App\MainCms\Middleware;
 use Closure;
 
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\View;
 
 use Symfony\Component\HttpFoundation\Response;
@@ -25,9 +24,15 @@ class GlobalData
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if (config('cmsConfig.module.user.auth.login') && $request->segment(1) == 'admin') {
-            if (Auth::guard() && !Auth::user()->hasRole(config('cmsConfig.module.user.auth.role_backend'))) {
-                return abort(404);
+        if ($request->segment(1) === 'admin') {
+            $user = $request->user();
+            if ($user && !$user->hasBackendRole()) {
+                if ($user->can('elections')) {
+                    abort_unless($request->routeIs('dashboard', 'feature.elections', 'content.section.election.results',
+                        'user.profile', 'user.profile.*') || $request->is('admin/user/profile'), 404);
+                } else {
+                    abort_if(config('cmsConfig.module.user.auth.login'), 404);
+                }
             }
         }
 

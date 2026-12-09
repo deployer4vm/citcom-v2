@@ -63,6 +63,16 @@ class User extends Authenticatable
         return $this->two_factor_confirmed_at !== null && $this->two_factor_secret !== null;
     }
 
+    public function hasBackendRole(): bool
+    {
+        return $this->hasRole(config('cmsConfig.module.user.auth.role_backend'));
+    }
+
+    public function canSignInToBackend(): bool
+    {
+        return $this->hasBackendRole() || $this->can('elections');
+    }
+
     protected $appends = [
         'avatar_src',
         'is_online'

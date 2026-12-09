@@ -4,7 +4,7 @@ use App\MainCms\Controllers\Content\ElectionController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('admin/feature/elections', [ElectionController::class, 'index'])
-    ->middleware(['auth', 'permission:feature', 'permission:content', 'permission:content_section'])
+    ->middleware(['auth', 'permission:elections|feature', 'permission:elections|content', 'permission:elections|content_section'])
     ->name('feature.elections');
 
 Route::middleware('language')->group(function () {
@@ -25,5 +25,5 @@ Route::middleware('language')->group(function () {
 });
 
 Route::get('admin/content/section/{sectionId}/election', [ElectionController::class, 'results'])
-    ->whereNumber('sectionId')->middleware(['auth', 'permission:content', 'permission:content_section'])
+    ->whereNumber('sectionId')->middleware(['auth', 'permission:elections|content', 'permission:elections|content_section'])
     ->name('content.section.election.results');

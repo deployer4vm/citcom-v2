@@ -13,8 +13,10 @@ class DashboardController extends BaseController
 {
     public function index(Request $request, ContentElection $election, AccountDashboard $dashboard): RedirectResponse|View
     {
-        return AccountDashboard::routeFor($request->user()) === 'dashboard.fe'
+        $route = AccountDashboard::routeFor($request->user());
+
+        return $route === 'dashboard.fe'
             ? $dashboard->index($request, $election)
-            : redirect()->route('dashboard');
+            : redirect()->route($route);
     }
 }

@@ -675,6 +675,43 @@ class ContentElectionTest extends TestCase
         $this->get($url)->assertOk()->assertSee('100.0%');
     }
 
+    public function test_committee_can_use_only_the_elections_permission(): void
+    {
+        (require database_path('migrations/2024_03_08_235533_create_permission_tables.php'))->up();
+        (require database_path('migrations/2024_03_08_235806_add_fields_to_permissions_table.php'))->up();
+        (require base_path('app/MainCms/database/migrations/2026_12_09_000002_add_elections_permission.php'))->up();
+        $permission = Permission::findByName('elections');
+        $this->assertSame('Elections', $permission->label);
+        $acl = app(\App\Repositories\User\UserAcl::class);
+        $tree = collect($acl->listPermissionTree());
+        $this->assertSame([], $tree->firstWhere('name', 'elections')['childs']);
+
+        $committee = (new Role)->forceFill(['name' => 'committee', 'level' => 6, 'with_permission' => true]);
+        $committee->save();
+        $committee->syncPermissions(['elections']);
+        $operator = $this->makeUser()->assignRole($committee);
+        $results = route('content.section.election.results', $this->election->id);
+        $live = route('content.section.election.results', ['sectionId' => $this->election->id, 'live' => 1]);
+        $export = route('content.section.election.results', ['sectionId' => $this->election->id, 'export' => 1]);
+
+        config(['cmsConfig.module.user.auth.login' => true, 'cmsConfig.module.user.auth.role_backend' => ['admin']]);
+        \App\Facades\Feature::shouldReceive('setConfig')->andReturnNull();
+        $this->withMiddleware(GlobalData::class);
+        $this->actingAs($operator)->get(route('dashboard'))->assertRedirect(route('feature.elections'));
+        $this->get(route('feature.elections'))->assertOk()->assertSee('Election Results')
+            ->assertDontSee('Manage Candidates')->assertDontSee('Election Settings');
+        $this->assertStringContainsString(route('feature.elections'), view('layouts.apps.includes.sidenav')->render());
+        $this->get($results)->assertOk()->assertSee('Votes by Candidate');
+        $this->get($live)->assertOk();
+        $this->get($export)->assertForbidden();
+        $this->get(route('content.section.list'))->assertNotFound();
+        $this->get(route('content.section.post.list', ['sectionId' => $this->election->id]))->assertNotFound();
+        $this->get(route('user.list'))->assertNotFound();
+
+        $this->election->update(['election_status' => 'closed']);
+        $this->get($export)->assertOk()->assertDownload('election-results-'.$this->election->id.'.csv');
+    }
+
     public function test_live_tally_updates_for_authorized_admin_roles_and_stays_hidden_from_members(): void
     {
         (require database_path('migrations/2024_03_08_235533_create_permission_tables.php'))->up();

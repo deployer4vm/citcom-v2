@@ -36,7 +36,7 @@ class UserAuth extends BaseRepository implements \App\Contracts\User\UserAuth
 
         $checkRole = true;
         if (isset($input['type']) && $input['type'] == 'backend')
-            $checkRole = $isUserExist->hasRole(config('cmsConfig.module.user.auth.role_backend'));
+            $checkRole = $isUserExist->canSignInToBackend();
 
         if (!$checkRole) {
             $this->error = __('auth.login.alert.failed');

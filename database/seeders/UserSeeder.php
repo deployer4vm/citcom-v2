@@ -92,14 +92,12 @@ class UserSeeder extends Seeder
         }
 
         foreach ($permissions as $key => $item) {
-            Permission::create([
+            Permission::firstOrCreate(['name' => $key, 'guard_name' => 'web'], [
                 'level' => $item['level'],
                 'parent' => $item['parent'] == '' ? null : $item['parent'],
                 'parent_path' => $item['parent_path'],
-                'name' => $key,
                 'label' => $item['label'],
                 'description' => $item['description'],
-                'guard_name' => 'web'
             ]);
             
             foreach ($item['childs'] as $keyC => $valC) {

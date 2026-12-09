@@ -59,7 +59,7 @@ return [
         'filemanager' => [
             'driver' => 'local',
             'root' => storage_path('app/public/filemanager'),
-            'url' => env('APP_URL').'storage/filemanager/',
+            'url' => rtrim(env('APP_URL', ''), '/').'/storage/filemanager/',
             'visibility' => 'public',
         ],
 

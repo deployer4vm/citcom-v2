@@ -81,20 +81,20 @@
                                             title="Election Results" aria-label="Election Results">
                                             <i class="fi fi-rr-chart-histogram" aria-hidden="true"></i>
                                         </a>
-                                        @can('content_post')
+                                        @if (auth()->user()->can('content') && auth()->user()->can('content_section') && auth()->user()->can('content_post'))
                                             <a class="btn icon-btn btn-sm btn-primary"
                                                 href="{{ route('content.section.post.list', ['sectionId' => $item->id]) }}"
                                                 title="Manage Candidates" aria-label="Manage Candidates">
                                                 <i class="fi fi-rr-users-alt" aria-hidden="true"></i>
                                             </a>
-                                        @endcan
-                                        @can('content_section_update')
+                                        @endif
+                                        @if (auth()->user()->can('content') && auth()->user()->can('content_section') && auth()->user()->can('content_section_update'))
                                             <a class="btn icon-btn btn-sm btn-success"
                                                 href="{{ route('content.section.edit', ['id' => $item->id]) }}"
                                                 title="Election Settings" aria-label="Election Settings">
                                                 <i class="fi fi-rr-pencil" aria-hidden="true"></i>
                                             </a>
-                                        @endcan
+                                        @endif
                                     </div>
                                 </td>
                             </tr>

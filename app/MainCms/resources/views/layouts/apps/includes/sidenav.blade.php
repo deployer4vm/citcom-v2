@@ -28,6 +28,7 @@
 
     <!-- Links -->
     <ul class="sidenav-inner{{ config('cmsConfig.system.template.layout') != 3 ? ' py-1' : '' }}">
+        @unless ($dashboardRoute === 'feature.elections')
         <!-- Dashboard -->
         <li class="sidenav-item {{ request()->routeIs($dashboardRoute) ? 'active' : '' }}">
             <a href="{{ route($dashboardRoute) }}" class="sidenav-link" title="@lang('dashboard.name')">
@@ -37,6 +38,7 @@
                 <div>@lang('dashboard.name')</div>
             </a>
         </li>
+        @endunless
 
         @if (config('cmsConfig.module.user.active') && auth()->user()->can('users'))
             <!-- Users -->
@@ -445,6 +447,8 @@
                     </a>
                 </li>
             @endif
+        @else
+            @include('layouts.apps.includes.election-menu')
         @endif
     </ul>
 

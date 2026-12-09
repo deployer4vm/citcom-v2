@@ -149,6 +149,14 @@
                         "parent_path": ",2,5,"
                     }
                 }
+            },
+            "elections": {
+                "label": "Elections",
+                "description": "Can view elections, monitor live results, and export final results",
+                "level": 0,
+                "parent": "",
+                "parent_path": ",elections,",
+                "childs": {}
             }
         }
     },

@@ -264,6 +264,25 @@ class TwoFactorAuthenticationTest extends TestCase
         }
     }
 
+    public function test_committee_signs_in_to_elections_with_or_without_enrolled_two_factor(): void
+    {
+        config(['two-factor.required' => false, 'cmsConfig.module.user.auth.role_backend' => ['admin']]);
+        $role = Role::create(['name' => 'committee']);
+        $role->givePermissionTo(Permission::create(['name' => 'elections']));
+        $this->user->syncRoles([$role]);
+        $credentials = ['username' => $this->user->username, 'password' => self::PASSWORD];
+
+        $this->post('/admin/authentication', $credentials)->assertRedirect(route('feature.elections'));
+        $this->assertAuthenticatedAs($this->user);
+        Auth::logout();
+
+        [$secret] = $this->enable();
+        $this->post('/admin/authentication', $credentials)->assertRedirect(route('two-factor.challenge'));
+        $this->post(route('two-factor.verify'), ['code' => $this->totp->getCurrentOtp($secret)])
+            ->assertRedirect(route('feature.elections'));
+        $this->assertAuthenticatedAs($this->user);
+    }
+
     public function test_login_as_rejects_unverified_staff_and_targets_at_the_same_or_higher_level(): void
     {
         $this->enable();
