@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\UserImpersonation;
 use Closure;
 
 use Illuminate\Http\Request;
@@ -21,7 +22,7 @@ class UserActivity
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if (Auth::check()) {
+        if (Auth::check() && !$request->session()->has(UserImpersonation::SESSION_KEY)) {
             $expiresAt = now()->addMinutes(2); /* keep online for 2 min */
             Cache::put('user-online-' . Auth::user()['id'], true, $expiresAt);
   

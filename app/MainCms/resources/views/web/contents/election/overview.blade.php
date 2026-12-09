@@ -132,14 +132,14 @@
             </div>
                 <div @class(['mt-12 items-center justify-center', 'flex' => $candidates->count() > 1, 'hidden' => $candidates->count() === 1])>
                     <div class="flex gap-2">
-                        <button type="button" class="btn btn-icon btn-outline btn-white btn-splide-prev" aria-label="Previous candidate" data-hover-effect>
+                        <button type="button" class="btn btn-icon btn-outline btn-dark btn-splide-prev | dark:btn-white" aria-label="Previous candidate" data-hover-effect>
                             <svg class="icon icon-stroke icon-left" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M20 12L4.44345 12M8.99996 17L4 12L9 7" stroke="#141B34" stroke-width="1.5"/>
+                                <path d="M20 12L4.44345 12M8.99996 17L4 12L9 7" stroke="currentColor" stroke-width="1.5"/>
                             </svg>
                         </button>
-                        <button type="button" class="btn btn-icon btn-outline btn-white btn-splide-next" aria-label="Next candidate" data-hover-effect>
+                        <button type="button" class="btn btn-icon btn-outline btn-dark btn-splide-next | dark:btn-white" aria-label="Next candidate" data-hover-effect>
                             <svg class="icon icon-stroke icon-right" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M4 12L19.5715 12M15.0001 17L20 12L15 7" stroke="#141B34" stroke-width="1.5"/>
+                                <path d="M4 12L19.5715 12M15.0001 17L20 12L15 7" stroke="currentColor" stroke-width="1.5"/>
                             </svg>
                         </button>
                     </div>

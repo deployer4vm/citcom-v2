@@ -1,3 +1,9 @@
+@php
+    $headerUser = auth()->user();
+    $dashboardUrl = $headerUser
+        ? route($headerUser->hasRole(config('cmsConfig.module.user.auth.role_backend')) ? 'dashboard' : 'dashboard.fe')
+        : null;
+@endphp
 <header id="section-header" class="fixed top-0 inset-x-0 z-50">
     <nav id="nav-header" class="py-3 | lg:py-6 | 2xl:py-8">
         <div class="max-w-screen-2xl mx-auto px-3 | lg:px-8 | 2xl:px-0">
@@ -76,6 +82,11 @@
                                 data-hover-effect>{{ $lang['name_short'] }}</a>
                         @endforeach
                     </div>
+                    @if ($headerUser)
+                    <a href="{{ $dashboardUrl }}" class="btn btn-primary" title="{{ $headerUser->name }}" aria-label="Dashboard for {{ $headerUser->name }}">
+                        <span class="truncate" style="max-width: clamp(6rem, 12vw, 14rem);">{{ $headerUser->name }}</span>
+                    </a>
+                    @else
                     <a href="{{ route('login') }}" class="btn btn-white btn-transparent" data-hover-effect>Login</a>
                     <a href="{{ route('register') }}" class="btn btn-primary" data-hover-effect>
                         Register
@@ -86,8 +97,14 @@
                                 stroke="#141B34" stroke-width="1.5" />
                         </svg>
                     </a>
+                    @endif
                 </div>
                 <div class="p-1 rounded-md bg-dark-900/50 backdrop-blur flex items-center gap-1 | lg:hidden">
+                    @if ($headerUser)
+                    <a href="{{ $dashboardUrl }}" class="btn btn-sm btn-white btn-transparent" title="{{ $headerUser->name }}" aria-label="Dashboard for {{ $headerUser->name }}" style="padding-inline: .5rem;">
+                        <span class="truncate" style="max-width: clamp(3rem, 20vw, 8rem);">{{ $headerUser->name }}</span>
+                    </a>
+                    @else
                     <a href="{{ route('register') }}" class="btn btn-sm btn-icon btn-white btn-transparent"
                         data-hover-effect>
                         <svg class="icon icon-stroke" viewBox="0 0 24 24" fill="none"
@@ -103,6 +120,7 @@
                                 stroke="#141B34" stroke-width="1.5" stroke-linecap="round" />
                         </svg>
                     </a>
+                    @endif
                     <button type="button" id="burger-menu" class="btn btn-sm btn-icon btn-primary">
                         <div
                             class="w-full grid space-y-1 px-2.5 transition-all duration-700 ease-custom [.is-open-menu_&]:-space-y-px">
@@ -140,6 +158,13 @@
             </div>
             <div class="flex flex-col justify-end py-6 shrink-0">
                 <ul class="flex flex-col gap-1">
+                    @if ($headerUser)
+                    <li class="inline-flex">
+                        <a href="{{ $dashboardUrl }}" class="inline-flex items-center" aria-label="Dashboard for {{ $headerUser->name }}">
+                            <span class="text-5xl font-title font-semibold tracking-tight leading-[0.9] break-words" style="min-width: 0;">{{ $headerUser->name }}</span>
+                        </a>
+                    </li>
+                    @else
                     <li class="inline-flex">
                         <a href="{{ route('login') }}" class="inline-flex items-center [&.is-active]:text-primary-500">
                             <span
@@ -153,6 +178,7 @@
                                 class="text-5xl font-title font-semibold tracking-tight leading-[0.9] text-balance uppercase">Register</span>
                         </a>
                     </li>
+                    @endif
                 </ul>
             </div>
             <div

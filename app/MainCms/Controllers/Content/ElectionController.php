@@ -62,7 +62,8 @@ class ElectionController extends BaseController
             'results' => $election->results($section),
         ];
 
-        $data['canVote'] = $data['state'] === 'open' && $company && !$data['hasVoted'];
+        $data['canVote'] = $data['state'] === 'open' && $company && !$data['hasVoted']
+            && !$request->attributes->has(\App\Services\UserImpersonation::class);
         $view = $data['memberArea'] ? 'web.contents.election.show' : 'web.contents.section.list.election';
 
         return view($view, compact('data'), [

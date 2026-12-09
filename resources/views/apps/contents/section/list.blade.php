@@ -117,8 +117,9 @@
                             <td>{{ $data['no']++ }} </td>
                             <td>
                                 <b>{!! Str::limit($item->fieldLang()['name'], 30) !!}</b>
-                                @if ($item['detail'] && $item['publish'])
-                                <a href="{{ route('content.section.read.'.$item['slug']) }}" 
+                                @php($sectionRoute = 'content.section.read.'.$item['slug'])
+                                @if ($item['detail'] && $item['publish'] && \Illuminate\Support\Facades\Route::has($sectionRoute))
+                                <a href="{{ route($sectionRoute) }}"
                                     target="_blank" title="@lang('global.label.view_detail')">
                                     <i class="fi fi-rr-link"></i>
                                 </a>

@@ -105,6 +105,7 @@
                         </tr>
                     </thead>
                     <tbody>
+                        @php($impersonation = app(\App\Services\UserImpersonation::class))
                         @forelse ($data['users'] as $item)
                         <tr>
                             <td>{{ $data['no']++ }} </td>
@@ -195,16 +196,14 @@
                                         title="@lang('global.button.detail')">
                                         <i class="fi fi-rr-eye"></i>
                                     </a>
-                                    @if ($idNotSame && $checkLevel)
-                                    <a href="javascript:void(0);" class="btn icon-btn btn-sm btn-warning"
-                                        onclick="$(this).find('#form-bypass').submit();"
-                                        title="@lang('user.table.action.bypass')">
-                                        <i class="fi fi-rr-sign-in-alt"></i>
-                                        <form action="{{ route('user.bypass', ['id' => $item['id']]) }}" method="POST" id="form-bypass">
-                                            @csrf
-                                            @method('PUT')
-                                        </form>
-                                    </a>
+                                    @if ($impersonation->canStart(request(), $item))
+                                    <form action="{{ route('user.bypass', ['id' => $item['id']]) }}" method="POST">
+                                        @csrf
+                                        @method('PUT')
+                                        <button type="submit" class="btn icon-btn btn-sm btn-warning" title="Login as {{ $item->name }}" aria-label="Login as {{ $item->name }}">
+                                            <i class="fi fi-rr-sign-in-alt" aria-hidden="true"></i>
+                                        </button>
+                                    </form>
                                     @endif
                                     @if (Auth::user()->can('user_update') && $idNotSame && $notUserable && $checkLevel)
                                     <a href="{{ route('user.edit', array_merge(['id' => $item['id']], $queryParam)) }}" class="btn icon-btn btn-sm btn-success" 

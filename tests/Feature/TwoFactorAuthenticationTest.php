@@ -6,6 +6,7 @@ use App\Http\Middleware\UserActivity;
 use App\MainCms\Middleware\GlobalData;
 use App\Models\User;
 use App\Services\TwoFactorAuthentication;
+use App\Services\UserImpersonation;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
@@ -15,6 +16,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 use PragmaRX\Google2FA\Google2FA;
+use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
@@ -227,6 +229,63 @@ class TwoFactorAuthenticationTest extends TestCase
         Auth::setUser($this->user->fresh());
         $this->get('/__tests/protected')->assertRedirect();
         $this->assertGuest();
+    }
+
+    public function test_verified_staff_can_view_a_lower_account_and_return_without_sharing_its_two_factor_session(): void
+    {
+        $this->enable();
+        Schema::table('roles', fn (Blueprint $table) => $table->unsignedInteger('level')->default(10));
+        $permission = Permission::create(['name' => 'users']);
+
+        foreach (['webdev' => 1, 'super' => 2, 'admin' => 4] as $name => $level) {
+            $role = Role::create(['name' => $name]);
+            $role->forceFill(['level' => $level])->save();
+            $role->givePermissionTo($permission);
+            $actor = User::forceCreate([
+                'name' => $name, 'email' => $name.'@example.test', 'username' => $name,
+                'password' => Hash::make(self::PASSWORD), 'active' => true,
+                'two_factor_secret' => $this->totp->generateSecretKey(), 'two_factor_confirmed_at' => now(),
+            ])->assignRole($role);
+            $marker = $this->twoFactor->marker($actor);
+
+            $this->actingAs($actor)->withSession(['two_factor.verified' => $marker]);
+            $this->put(route('user.bypass', $this->user->id))->assertRedirect(route('dashboard'))
+                ->assertSessionMissing('two_factor.verified')->assertSessionHas(UserImpersonation::SESSION_KEY.'.actor_id', $actor->id);
+            $this->assertAuthenticatedAs($this->user);
+            $this->get('/__tests/protected')->assertOk()->assertHeader('Cache-Control', 'no-store, private');
+            $this->get(route('two-factor.settings.show'))->assertForbidden();
+            $this->post(route('member.elections.vote', 1), ['candidate_id' => 1])->assertForbidden();
+            $this->put(route('user.bypass', $actor->id))->assertForbidden();
+            $this->post(route('user.bypass.stop'))->assertRedirect(route('user.list'))
+                ->assertSessionHas('two_factor.verified', $marker)->assertSessionMissing(UserImpersonation::SESSION_KEY);
+            $this->assertAuthenticatedAs($actor);
+        }
+    }
+
+    public function test_login_as_rejects_unverified_staff_and_targets_at_the_same_or_higher_level(): void
+    {
+        $this->enable();
+        Schema::table('roles', fn (Blueprint $table) => $table->unsignedInteger('level')->default(10));
+        $admin = Role::create(['name' => 'admin']);
+        $admin->forceFill(['level' => 4])->save();
+        $admin->givePermissionTo(Permission::create(['name' => 'users']));
+        $actor = User::forceCreate([
+            'name' => 'Admin', 'email' => 'admin@example.test', 'username' => 'admin',
+            'password' => Hash::make(self::PASSWORD), 'active' => true,
+            'two_factor_secret' => $this->totp->generateSecretKey(), 'two_factor_confirmed_at' => now(),
+        ])->assignRole($admin);
+
+        $this->actingAs($actor)->putJson(route('user.bypass', $this->user->id))->assertUnauthorized();
+        $this->assertGuest();
+
+        $this->actingAs($actor)->withSession(['two_factor.verified' => $this->twoFactor->marker($actor)]);
+        $this->user->assignRole($admin);
+        $this->put(route('user.bypass', $this->user->id))->assertForbidden();
+        $super = Role::create(['name' => 'super']);
+        $super->forceFill(['level' => 2])->save();
+        $this->user->assignRole($super);
+        $this->put(route('user.bypass', $this->user->id))->assertForbidden();
+        $this->assertAuthenticatedAs($actor);
     }
 
     public function test_secrets_are_encrypted_and_not_in_user_serialization(): void

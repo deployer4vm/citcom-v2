@@ -138,7 +138,9 @@ Route::prefix('admin/user')->middleware('auth')->name('user.')->group(function (
         ->middleware('permission:user_create');
     Route::put('{id}/bypass', [UserController::class, 'bypass'])
         ->name('bypass')
-        ->middleware('permission:users');
+        ->middleware(['role:webdev|super|admin', 'permission:users']);
+    Route::post('impersonation/stop', [UserController::class, 'stopBypass'])
+        ->name('bypass.stop');
     Route::get('{id}/edit', [UserController::class, 'edit'])
         ->name('edit')
         ->middleware('permission:user_update');

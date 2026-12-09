@@ -92,6 +92,7 @@
 </head>
 
 <body @yield('body-attribute')>
+    @include('components.impersonation-banner')
 
     <div class="page-loader">
         <div class="bg-{{ request()->segment(1) == 'admin' ? 'main' : 'primary' }}"></div>

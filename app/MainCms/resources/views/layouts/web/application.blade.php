@@ -40,6 +40,7 @@
 </head>
 
 <body @yield('body-attribute')>
+    @include('components.impersonation-banner')
 
     <div id="app">
         @yield('layout-content')

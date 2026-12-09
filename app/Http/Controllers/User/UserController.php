@@ -5,12 +5,13 @@ namespace App\Http\Controllers\User;
 use App\Base\BaseController;
 use App\Facades\User\User;
 use App\Facades\User\UserAcl;
-use App\Facades\User\UserAuth;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\User\ChangeAvatarRequest;
 use App\Http\Requests\User\ProfileRequest;
 use App\Http\Requests\User\UserRequest;
 use App\Mail\User\EmailVerification;
+use App\Models\User as UserModel;
+use App\Services\UserImpersonation;
 use Exception;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -116,29 +117,21 @@ class UserController extends BaseController
      * 
      * @return \Illuminate\Http\RedirectResponse
      */
-    public function bypass(Request $request, int $id): RedirectResponse
+    public function bypass(Request $request, UserImpersonation $impersonation, int $id): RedirectResponse
     {
-        $user = User::getUser($id);
-        $this->userAllowed($user);
-        if ($id == Auth::user()['id'])
-            return abort(403);
+        $user = UserModel::findOrFail($id);
+        $impersonation->start($request, $user);
 
-        if (!$user['active'])
-            return back()->with('warning', __('user.alert.inactive'));
+        return redirect()->route($user->hasRole(config('cmsConfig.module.user.auth.role_backend')) ? 'dashboard' : 'home');
+    }
 
-        $auth = Auth::loginUsingId($id);
-        if ($auth) {
+    public function stopBypass(Request $request, UserImpersonation $impersonation): RedirectResponse
+    {
+        $actor = $request->attributes->get(UserImpersonation::class);
+        abort_unless($actor, 403);
+        $impersonation->stop($request, $actor);
 
-            UserAuth::setSession($user['session']);
-
-            $redirect = redirect()->route('dashboard');
-            if (!$user->hasRole(config('cmsConfig.module.user.auth.role_backend')))
-                $redirect = redirect()->route('home');
-
-            return $redirect->with('success', __('auth.login.alert.success'));
-        }
-        
-        return redirect()->back()->with('failed', 'Bypass failed');
+        return redirect()->route('user.list');
     }
 
     /**
