@@ -105,7 +105,9 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @php($impersonation = app(\App\Services\UserImpersonation::class))
+                        @php
+                            $impersonation = app(\App\Services\UserImpersonation::class);
+                        @endphp
                         @forelse ($data['users'] as $item)
                         <tr>
                             <td>{{ $data['no']++ }} </td>
