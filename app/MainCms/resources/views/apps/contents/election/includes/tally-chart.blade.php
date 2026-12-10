@@ -4,7 +4,7 @@
             <h5 class="mb-1">Votes by Candidate</h5>
             <p class="small mb-0">
                 @if ($data['state'] === 'open')
-                    Provisional results · Updated {{ now()->format('H:i:s') }} ({{ config('app.timezone') }})
+                    Provisional results · Updated {{ $data['updatedAt']->format('H:i:s') }} WIB
                 @else
                     Final results
                 @endif

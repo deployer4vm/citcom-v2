@@ -12,8 +12,7 @@
                         <p class="small mt-2 mb-0">
                             <span class="font-weight-bold">Closed at</span>
                             @if ($data['closedAt'])
-                                <time datetime="{{ $data['closedAt']->toIso8601String() }}">{{ $data['closedAt']->format('d M Y, H:i:s') }}</time>
-                                ({{ config('app.timezone') }})
+                                <time datetime="{{ $data['closedAt']->toIso8601String() }}">{{ $data['closedAt']->format('d M Y, H:i:s') }} WIB</time>
                             @else
                                 Not recorded
                             @endif

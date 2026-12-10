@@ -283,6 +283,37 @@ class TwoFactorAuthenticationTest extends TestCase
         $this->assertAuthenticatedAs($this->user);
     }
 
+    public function test_webdev_can_set_up_two_factor_and_use_login_as(): void
+    {
+        config(['two-factor.required' => false]);
+        Schema::table('roles', fn (Blueprint $table) => $table->unsignedInteger('level')->default(10));
+        $role = Role::create(['name' => 'webdev']);
+        $role->forceFill(['level' => 1])->save();
+        $role->givePermissionTo(Permission::create(['name' => 'users']));
+        $actor = User::forceCreate([
+            'name' => 'Webdev', 'email' => 'webdev@example.test', 'username' => 'webdev',
+            'password' => Hash::make(self::PASSWORD), 'active' => true,
+        ])->assignRole($role);
+
+        $notice = 'apps.users.includes.login-as-setup';
+        $this->actingAs($this->user);
+        $this->assertStringNotContainsString('Login as', view($notice)->render());
+
+        $this->actingAs($actor)->get('/__tests/protected')->assertOk();
+        $this->assertStringContainsString(route('two-factor.settings.show'), view($notice)->render());
+        $this->put(route('user.bypass', $this->user->id))->assertForbidden();
+
+        $this->post(route('two-factor.settings.start'), ['current_password' => self::PASSWORD])
+            ->assertRedirect(route('two-factor.settings.setup'));
+        $secret = $this->get(route('two-factor.settings.setup'))->assertOk()->viewData('secret');
+        $this->post(route('two-factor.settings.confirm'), ['code' => $this->totp->getCurrentOtp($secret)])
+            ->assertOk();
+
+        $this->assertStringNotContainsString('Login as', view($notice)->render());
+        $this->put(route('user.bypass', $this->user->id))->assertRedirect(route('dashboard'));
+        $this->assertAuthenticatedAs($this->user);
+    }
+
     public function test_login_as_rejects_unverified_staff_and_targets_at_the_same_or_higher_level(): void
     {
         $this->enable();

@@ -323,11 +323,10 @@ class ContentElectionTest extends TestCase
             ->assertOk()->assertSee('100.0%');
     }
 
-    public function test_public_ballot_explains_access_and_requires_the_section_to_be_published(): void
+    public function test_public_election_requires_the_section_to_be_published(): void
     {
         $url = route('content.election.show', $this->election->id);
         $this->get($url)->assertOk()
-            ->assertSee('Each approved company has one vote per election.')
             ->assertSee('Vote counts and election results will appear after voting closes.');
         $this->election->update(['publish' => false]);
         $this->get($url)->assertNotFound();
@@ -336,37 +335,49 @@ class ContentElectionTest extends TestCase
     public function test_account_without_company_can_view_candidates_but_cannot_vote(): void
     {
         $user = $this->makeUser();
-        $this->actingAs($user)->get(route('content.election.show', $this->election->id))
+        $this->actingAs($user)->get(route('member.elections.show', $this->election->id))
             ->assertOk()->assertSee('approved company')->assertDontSee('type="radio"', false);
-        $this->post(route('content.election.vote', $this->election->id), [
+        $this->post(route('member.elections.vote', $this->election->id), [
             'post_id' => $this->candidate->id, 'confirmed' => 1,
         ])->assertSessionHasErrors('vote');
         $this->assertSame(0, ContentVote::count());
     }
 
-    public function test_guests_can_read_candidates_but_cannot_vote(): void
+    public function test_guests_and_eligible_members_can_read_public_candidates_without_a_ballot(): void
     {
-        $this->get(route('content.election.show', $this->election->id))
-            ->assertOk()->assertSee('Candidate introduction')->assertDontSee('type="radio"', false);
-        $this->post(route('content.election.vote', $this->election->id), [
+        $slug = 'pemilihan-ketua-citcom';
+        $this->election->update(['slug' => $slug]);
+        \Illuminate\Support\Facades\Route::middleware('web')->get('/'.$slug, [
+            \App\MainCms\Controllers\Content\ContentSectionController::class, 'read',
+        ])->defaults('slug', $slug);
+
+        $this->get('/'.$slug)->assertOk()->assertSee('Candidate introduction');
+        $this->actingAs($this->voter);
+        foreach (['/'.$slug, route('content.election.show', $this->election->id)] as $url) {
+            $this->get($url)->assertOk()->assertSee('Candidate introduction')
+                ->assertDontSee('name="post_id"', false)->assertDontSee('data-election-ballot', false)
+                ->assertDontSee('Submit company vote');
+        }
+
+        $this->post('/elections/'.$this->election->id.'/vote', [
             'post_id' => $this->candidate->id, 'confirmed' => 1,
-        ])->assertRedirect();
+        ])->assertNotFound();
         $this->assertSame(0, ContentVote::count());
     }
 
     public function test_submission_ignores_forged_company_identity(): void
     {
-        $response = $this->actingAs($this->voter)->post(route('content.election.vote', $this->election->id), [
+        $response = $this->actingAs($this->voter)->post(route('member.elections.vote', $this->election->id), [
             'post_id' => $this->candidate->id, 'confirmed' => 1, 'member_id' => 999, 'user_id' => 999,
         ]);
-        $response->assertSessionHasNoErrors()->assertRedirect(route('content.election.show', $this->election->id));
+        $response->assertSessionHasNoErrors()->assertRedirect(route('member.elections.show', $this->election->id));
         $this->assertSame($this->company->id, ContentVote::first()->member_id);
         $this->assertSame($this->voter->id, ContentVote::first()->user_id);
     }
 
     public function test_submission_requires_explicit_confirmation(): void
     {
-        $this->actingAs($this->voter)->post(route('content.election.vote', $this->election->id), [
+        $this->actingAs($this->voter)->post(route('member.elections.vote', $this->election->id), [
             'post_id' => $this->candidate->id,
         ])->assertSessionHasErrors('confirmed');
         $this->assertSame(0, ContentVote::count());
@@ -374,7 +385,7 @@ class ContentElectionTest extends TestCase
 
     public function test_voting_form_and_receipt_reflect_company_participation(): void
     {
-        $url = route('content.election.show', $this->election->id);
+        $url = route('member.elections.show', $this->election->id);
         $this->actingAs($this->voter)->get($url)->assertOk()->assertSee('type="radio"', false);
         $this->castVote();
         $this->get($url)->assertOk()->assertSee('already been recorded')->assertDontSee('type="radio"', false);
@@ -727,7 +738,7 @@ class ContentElectionTest extends TestCase
         $this->withMiddleware(GlobalData::class);
         $this->actingAs($operator)->get(route('dashboard'))->assertRedirect(route('feature.elections'));
         $this->get(route('feature.elections'))->assertOk()->assertSee('Election Results')
-            ->assertSee('Manage Candidates')->assertDontSee('Election Settings');
+            ->assertSee('Manage Candidates')->assertDontSee('Election Settings')->assertDontSee('Manage Content Sections');
         $this->assertStringContainsString(route('feature.elections'), view('layouts.apps.includes.sidenav')->render());
         $this->get($results)->assertOk()->assertSee('Votes by Candidate');
         $this->get($live)->assertOk();
@@ -763,6 +774,14 @@ class ContentElectionTest extends TestCase
 
         $this->election->update(['election_status' => 'closed']);
         $this->get($export)->assertOk()->assertDownload('election-results-'.$this->election->id.'.csv');
+
+        $adminRole = (new Role)->forceFill(['name' => 'admin', 'level' => 3, 'with_permission' => true]);
+        $adminRole->save();
+        $adminRole->givePermissionTo([
+            'feature', Permission::create(['name' => 'content']), Permission::create(['name' => 'content_section']),
+        ]);
+        $this->actingAs($this->makeUser()->assignRole($adminRole))->get(route('feature.elections'))
+            ->assertOk()->assertSee('Manage Content Sections');
     }
 
     public function test_live_tally_updates_for_authorized_admin_roles_and_stays_hidden_from_members(): void
@@ -784,7 +803,8 @@ class ContentElectionTest extends TestCase
             $role = Role::create(['name' => $name, 'guard_name' => 'web'])->givePermissionTo($permissions);
             $operator = $this->makeUser()->assignRole($role);
             $this->actingAs($operator)->get($resultUrl)->assertOk()->assertSee('Votes by Candidate');
-            $this->get($liveUrl)->assertOk()->assertSee('0 votes');
+            $this->get($liveUrl)->assertOk()->assertSee('0 votes')
+                ->assertSee('Updated '.now('Asia/Jakarta')->format('H:i:s').' WIB');
         }
 
         $this->castVote();
@@ -810,15 +830,18 @@ class ContentElectionTest extends TestCase
         $this->castVote();
         $this->election->update(['election_status' => 'closed']);
         $this->assertSame('2026-12-03 10:00:00', $this->election->fresh()->election_closed_at->toDateTimeString());
-        $this->get($url)->assertOk()->assertSee('Export Results')->assertSee('03 Dec 2026, 10:00:00');
+        $expectedTime = $this->election->fresh()->election_closed_at->setTimezone('Asia/Jakarta');
+        $this->get($url)->assertOk()->assertSee('Export Results')
+            ->assertSee($expectedTime->format('d M Y, H:i:s').' WIB')
+            ->assertSee($expectedTime->toIso8601String());
         $csv = $this->get($exportUrl)->assertOk()->assertDownload('election-results-'.$this->election->id.'.csv');
         $content = $csv->streamedContent();
-        $this->assertStringContainsString('2026-12-03 10:00:00', $content);
+        $this->assertStringContainsString('"'.$expectedTime->toDateTimeString().'",WIB,', $content);
         $this->assertStringContainsString("'=TEST(),1,100.0%,1", $content);
 
         $scheduled = $this->makeElection(['election_ends_at' => now()]);
         $scheduledResult = route('content.section.election.results', $scheduled->id);
-        $this->get($scheduledResult)->assertOk()->assertSee('03 Dec 2026, 10:00:00');
+        $this->get($scheduledResult)->assertOk()->assertSee($expectedTime->format('d M Y, H:i:s').' WIB');
         Carbon::setTestNow(now()->addMinute());
         $scheduled->update(['election_status' => 'closed']);
         $this->assertSame('2026-12-03 10:00:00', $scheduled->fresh()->election_closed_at->toDateTimeString());

@@ -20,8 +20,6 @@ Route::middleware('language')->group(function () {
 
     Route::get('elections/{section}', [ElectionController::class, 'show'])
         ->whereNumber('section')->name('content.election.show');
-    Route::post('elections/{section}/vote', [ElectionController::class, 'store'])
-        ->whereNumber('section')->middleware(['auth', 'throttle:10,1'])->name('content.election.vote');
 });
 
 Route::get('admin/content/section/{sectionId}/election', [ElectionController::class, 'results'])

@@ -8,7 +8,7 @@
                     <dt>{{ $row['candidate']->fieldLang()?->title ?? $row['candidate']->slug }}</dt>
                     <dd>
                         {{ __('election.vote_count', ['total' => $row['votes']]) }}
-                        ({{ number_format($results['total'] ? $row['votes'] / $results['total'] * 100 : 0, 1) }}%)
+                        ({{ number_format($results['total'] ? ($row['votes'] / $results['total']) * 100 : 0, 1) }}%)
                     </dd>
                 </div>
             @endforeach

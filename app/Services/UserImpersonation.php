@@ -13,6 +13,14 @@ class UserImpersonation
 
     public function __construct(private TwoFactorAuthentication $twoFactor) {}
 
+    public function needsTwoFactorSetup(Request $request): bool
+    {
+        $actor = $request->user();
+
+        return $actor && !$request->session()->has(self::SESSION_KEY)
+            && $this->isStaffActor($actor) && !$actor->hasTwoFactorAuthentication();
+    }
+
     public function canStart(Request $request, User $target): bool
     {
         $actor = $request->user();
@@ -72,8 +80,7 @@ class UserImpersonation
 
     private function canImpersonate(User $actor, User $target): bool
     {
-        if (!$actor->active || !$target->active || $actor->is($target)
-            || !$actor->hasRole(['webdev', 'super', 'admin']) || !$actor->can('users')
+        if (!$this->isStaffActor($actor) || !$target->active || $actor->is($target)
             || !$actor->hasTwoFactorAuthentication()) {
             return false;
         }
@@ -82,5 +89,10 @@ class UserImpersonation
         $targetLevel = $target->roles->min('level');
 
         return $actorLevel !== null && $targetLevel !== null && $actorLevel < $targetLevel;
+    }
+
+    private function isStaffActor(User $actor): bool
+    {
+        return $actor->active && $actor->hasRole(['webdev', 'super', 'admin']) && $actor->can('users');
     }
 }

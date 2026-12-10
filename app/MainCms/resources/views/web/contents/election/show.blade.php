@@ -1,4 +1,4 @@
-@extends(($data['memberArea'] ?? false) ? 'layouts.apps.layout' : 'layouts.web.layout')
+@extends($data['memberArea'] ?? false ? 'layouts.apps.layout' : 'layouts.web.layout')
 
 @section('styles')
     @include('web.contents.election.styles')

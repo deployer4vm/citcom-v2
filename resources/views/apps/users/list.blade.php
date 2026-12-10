@@ -5,6 +5,8 @@
 @endsection
 
 @section('content')
+@include('apps.users.includes.login-as-setup')
+
 <div class="row justify-content-center">
     <div class="col-xl-12 col-lg-12 col-md-12">
 

@@ -13,6 +13,8 @@ use Illuminate\Validation\ValidationException;
 
 class ElectionController extends BaseController
 {
+    private const REPORT_TIMEZONE = 'Asia/Jakarta';
+
     public function index(Request $request)
     {
         $search = trim($request->string('q')->toString());
@@ -53,11 +55,16 @@ class ElectionController extends BaseController
         }
 
         $election = app(ContentElection::class);
+        $memberArea = $request->routeIs('member.elections.show');
         $data = [
-            'memberArea' => $request->routeIs('member.elections.show'),
-        ] + $election->ballot($section, $election->company($request->user()), !$request->attributes->has(UserImpersonation::class));
+            'memberArea' => $memberArea,
+        ] + $election->ballot(
+            $section,
+            $memberArea ? $election->company($request->user()) : null,
+            $memberArea && !$request->attributes->has(UserImpersonation::class),
+        );
 
-        $view = $data['memberArea'] ? 'web.contents.election.show' : 'web.contents.section.list.election';
+        $view = $memberArea ? 'web.contents.election.show' : 'web.contents.section.list.election';
 
         return view($view, compact('data'), [
             'title' => $section->fieldLang()?->name ?? __('election.title'),
@@ -91,7 +98,7 @@ class ElectionController extends BaseController
             return redirect()->to($dashboardUrl)->with('dashboardElectionVote', true);
         }
 
-        return redirect()->route($request->routeIs('member.elections.vote') ? 'member.elections.show' : 'content.election.show', ['section' => $section])
+        return redirect()->route('member.elections.show', ['section' => $section])
             ->with('success', __('election.vote_success'));
     }
 
@@ -127,13 +134,16 @@ class ElectionController extends BaseController
             abort_unless($showChart, 403);
         }
 
+        $closedAt = $state === 'closed'
+            ? $section->election_closed_at ?? ($section->election_status === 'open' ? $section->election_ends_at : null)
+            : null;
+
         $data = [
             'read' => $section,
             'state' => $state,
             'results' => $showChart || $state === 'closed' ? $election->tally($section) : null,
-            'closedAt' => $state === 'closed'
-                ? $section->election_closed_at ?? ($section->election_status === 'open' ? $section->election_ends_at : null)
-                : null,
+            'closedAt' => $closedAt?->copy()->setTimezone(self::REPORT_TIMEZONE),
+            'updatedAt' => now(self::REPORT_TIMEZONE),
         ];
 
         if ($export) {
@@ -164,10 +174,9 @@ class ElectionController extends BaseController
         $section = $data['read'];
         $results = $data['results'];
         $name = $section->fieldLang()?->name ?? $section->slug;
-        $timezone = config('app.timezone');
         $closedAt = $data['closedAt']?->format('Y-m-d H:i:s') ?? 'Not recorded';
 
-        return response()->streamDownload(function () use ($results, $name, $timezone, $closedAt) {
+        return response()->streamDownload(function () use ($results, $name, $closedAt) {
             $output = fopen('php://output', 'wb');
             fwrite($output, "\xEF\xBB\xBF");
             fputcsv($output, ['Election', 'Closed At', 'Time Zone', 'Candidate', 'Votes', 'Percentage', 'Total Company Votes'], escape: '');
@@ -180,7 +189,7 @@ class ElectionController extends BaseController
                 fputcsv($output, [
                     $this->csvText($name),
                     $closedAt,
-                    $timezone,
+                    'WIB',
                     $this->csvText($candidate?->fieldLang()?->title ?? $candidate?->slug ?? ''),
                     $votes,
                     $percentage,

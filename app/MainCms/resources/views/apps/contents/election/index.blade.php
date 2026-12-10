@@ -10,10 +10,14 @@
                     <i class="fi fi-rr-filter" aria-hidden="true"></i>
                     <span>Filter</span>
                 </button>
-                <a href="{{ route('content.section.list') }}" class="btn btn-main w-icon">
-                    <i class="fi fi-rr-folder" aria-hidden="true"></i>
-                    <span>Manage Content Sections</span>
-                </a>
+                @php($user = auth()->user())
+                @if (config('cmsConfig.module.content.active_childs.section') && $user->can('content') && $user->can('content_section')
+                    && ($user->hasBackendRole() || (!config('cmsConfig.module.user.auth.login') && !$user->can('elections'))))
+                    <a href="{{ route('content.section.list') }}" class="btn btn-main w-icon">
+                        <i class="fi fi-rr-folder" aria-hidden="true"></i>
+                        <span>Manage Content Sections</span>
+                    </a>
+                @endif
             </div>
 
             <div class="modal modal-slide fade" id="election-filter" tabindex="-1" aria-label="Filter Elections">
